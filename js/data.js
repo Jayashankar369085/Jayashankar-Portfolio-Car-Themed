@@ -1,0 +1,475 @@
+/* =============================================================
+   CONTENT SOURCE
+   The static dataset below is the source of truth when Supabase is
+   unreachable or unconfigured. fetchPublished() is the only network
+   call the public site makes; js/remote-content.js maps the rows
+   back onto this shape.
+   ============================================================= */
+
+export const PROFILE = {
+  name: 'Jayashankar',
+  fullName: 'Jayashankar P',
+  role: 'Software Developer',
+  email: 'jayashankaryt14@gmail.com',
+  location: 'Bengaluru, Karnataka',
+  education: 'B.E. Computer Science & Engineering',
+  cgpa: '9.32',
+  resume: 'assets/resume/Jayashankar_resume.pdf',
+  availability: 'Open to internships & graduate roles'
+};
+
+export const SKILLS = [
+  {
+    name: 'Frontend',
+    mode: 'Touring',
+    blurb: 'Interfaces that stay legible, fast and honest at every viewport.',
+    items: ['HTML', 'CSS', 'JavaScript', 'Bootstrap 5', 'React', 'Responsive Design']
+  },
+  {
+    name: 'Programming',
+    mode: 'Track',
+    blurb: 'The fundamentals I keep coming back to: data structures, algorithms, clean control flow.',
+    items: ['Java', 'Python', 'C', 'C++', 'JavaScript', 'Dart']
+  },
+  {
+    name: 'Backend & APIs',
+    mode: 'Sport',
+    blurb: 'Services and endpoints that hold up when real clients start calling them.',
+    items: ['Node.js', 'Express.js', 'PHP', 'FastAPI', 'REST APIs']
+  },
+  {
+    name: 'Database & Cloud',
+    mode: 'All-terrain',
+    blurb: 'Relational and document storage, hosted where the application actually runs.',
+    items: ['MySQL', 'MongoDB', 'MongoDB Atlas', 'Firebase', 'Firestore']
+  },
+  {
+    name: 'Mobile',
+    mode: 'Off-road',
+    blurb: 'Cross-platform builds with native-feeling navigation and offline-aware state.',
+    items: ['Flutter', 'Dart', 'Firebase Integration', 'REST API Integration']
+  },
+  {
+    name: 'AI/ML & Tools',
+    mode: 'Boost',
+    blurb: 'Models, computer vision and the tooling that keeps the work reproducible.',
+    items: ['Pandas', 'NumPy', 'Scikit-learn', 'TensorFlow', 'MediaPipe', 'Git', 'GitHub']
+  }
+];
+
+export const PROJECTS = [
+  {
+    slug: 'mediassist',
+    name: 'MediAssist',
+    subtitle: 'AI-Powered Smart Medication Management System',
+    status: 'In production',
+    statusKind: 'building',
+    featured: true,
+    tech: ['Flutter', 'Dart', 'Firebase', 'Firestore', 'Python', 'FastAPI', 'Scikit-learn', 'Machine Learning', 'REST APIs'],
+    short: 'Medication tracking, symptom analysis and doctor appointments in one Flutter application, backed by a FastAPI machine-learning service.',
+    overview: [
+      'MediAssist is an ongoing Flutter-based healthcare application that combines medication management, artificial intelligence, prescription processing, medical report assistance and doctor appointment services in one mobile application.',
+      'The system pairs a Flutter frontend with Firebase services and a Python FastAPI backend. A machine-learning symptom-prediction model analyses selected symptoms and returns a predicted condition, confidence score, description, precautions, medications, diet suggestions and workout recommendations.'
+    ],
+    problem: 'Medication tracking, symptom analysis and doctor appointments usually live in separate tools and paperwork. MediAssist brings them together in one intelligent mobile application.',
+    features: [
+      'AI-powered symptom analysis',
+      'Machine-learning condition prediction',
+      'Prescription OCR processing',
+      'Medication reminder system',
+      'Medical report interpretation',
+      'Doctor discovery and appointment booking',
+      'Firebase authentication and Firestore storage',
+      'Flutter and REST API integration'
+    ],
+    contribution: [
+      'Leading the four-member development team',
+      'Flutter application development and UI implementation',
+      'Firebase and authentication integration',
+      'Medication reminder module',
+      'AI symptom analyser and FastAPI integration',
+      'OCR module integration and system testing'
+    ],
+    cover: 'assets/images/mediassist.jpeg',
+    shots: ['assets/images/mediassist-1.jpeg', 'assets/images/mediassist-2.jpeg', 'assets/images/mediassist-3.jpeg'],
+    live: null,
+    github: 'https://github.com/Jayashankar369085/MediAssist',
+    repo: 'https://github.com/Jayashankar369085/MediAssist',
+    firstCommit: '2026-07-28',
+    firstSha: '52c7621'
+  },
+  {
+    slug: 'intervue',
+    name: 'InterVue AI',
+    subtitle: 'AI-Powered Voice Interview Platform',
+    status: 'Live',
+    statusKind: 'live',
+    featured: true,
+    tech: ['Next.js', 'AI', 'Voice', 'AssemblyAI', 'AWS'],
+    short: 'An AI interviewer that runs full mock interviews by voice, asks follow-ups and scores every answer.',
+    overview: [
+      'InterVue AI is an AI-powered voice interview platform — practice interviews with an AI interviewer that listens, asks follow-ups, and scores your answers.',
+      'Built for the month-long AssemblyAI Voice Agent Hackathon, then deployed on AWS Amplify.'
+    ],
+    problem: 'Interview practice usually needs a partner or static question banks. InterVue AI replaces both with a voice-driven interviewer that responds and follows up like a real one.',
+    features: ['Voice-driven mock interviews', 'AI interviewer with follow-up questions', 'Automated answer scoring'],
+    contribution: ['Designed and built the full platform', 'Voice interaction and AI interview flow', 'Deployment on AWS Amplify'],
+    cover: 'assets/images/intervue.webp',
+    shots: [],
+    live: 'https://main.dhoxch7krfvdk.amplifyapp.com/',
+    github: 'https://github.com/Jayashankar369085/InterVue_AI',
+    repo: 'https://github.com/Jayashankar369085/InterVue_AI',
+    firstCommit: '2026-09-15',
+    firstSha: '2c26254'
+  },
+  {
+    slug: 'verifyi',
+    name: 'VeriFYI',
+    subtitle: 'Internship & Job Scam Detector for Students',
+    status: 'Live',
+    statusKind: 'live',
+    featured: true,
+    tech: ['AI', 'Web', 'Student Safety'],
+    short: 'Helps students check whether an internship or job offer is genuine before they apply.',
+    overview: [
+      'VeriFYI is an AI-powered platform that helps students identify whether internship and job opportunities are genuine or potentially fraudulent.',
+      'Built at the WeMakeDevs × AWS Hackathon and deployed on AWS Amplify.'
+    ],
+    problem: 'Students are frequent targets of fake internship and job offers. VeriFYI gives them a fast way to check an opportunity before they commit personal data, time or money.',
+    features: ['AI analysis of internship and job offers', 'Genuine vs potentially fraudulent classification', 'Built specifically for student safety'],
+    contribution: ['Designed and built the full platform', 'AI verification flow and interface', 'Deployment on AWS Amplify'],
+    cover: 'assets/images/verifyi.webp',
+    shots: [],
+    live: 'https://main.d1o8jaoxaet2sg.amplifyapp.com/',
+    github: 'https://github.com/Jayashankar369085/VeriFYI',
+    repo: 'https://github.com/Jayashankar369085/VeriFYI',
+    firstCommit: '2026-09-20',
+    firstSha: '512f625'
+  },
+  {
+    slug: 'imperial',
+    name: 'Imperial Wheels',
+    subtitle: 'Luxury Car & Bike Rental Platform',
+    status: 'Live',
+    statusKind: 'live',
+    featured: false,
+    tech: ['MongoDB', 'MongoDB Atlas', 'Express.js', 'React', 'Node.js', 'REST APIs', 'Nodemailer'],
+    short: 'A MERN rental platform: vehicle discovery and booking for users, approval workflows for administrators.',
+    overview: [
+      'Imperial Wheels is a MERN-stack luxury car and bike rental platform: a modern vehicle discovery and booking experience for users, with administrative tools for managing vehicles and rental requests.',
+      'React interfaces sit on Node.js and Express REST APIs, with MongoDB Atlas for cloud storage and Nodemailer for booking notifications.'
+    ],
+    problem: 'Browsing and booking luxury rentals usually means calls and paperwork. Imperial Wheels turns discovery, booking and approval into one clean online workflow.',
+    features: [
+      'Luxury car and motorcycle listings',
+      'Detailed vehicle information and galleries',
+      'Rental booking workflow',
+      'Administrative dashboard',
+      'Booking approval and rejection',
+      'Email notifications',
+      'MongoDB Atlas integration'
+    ],
+    contribution: [
+      'React component architecture',
+      'Responsive interfaces',
+      'Node.js and Express backend',
+      'REST API communication',
+      'MongoDB models and Atlas hosting',
+      'Administrative booking workflows'
+    ],
+    cover: 'assets/images/imperial-wheels.jpg',
+    shots: ['assets/images/imperial-wheels-1.png', 'assets/images/imperial-wheels-2.png', 'assets/images/imperial-wheels-3.png'],
+    live: 'http://imperial-wheels-henna.vercel.app/',
+    github: 'https://github.com/Jayashankar369085/imperial-wheels',
+    repo: 'https://github.com/Jayashankar369085/imperial-wheels',
+    firstCommit: '2026-03-14',
+    firstSha: 'f105331'
+  }
+];
+
+PROJECTS.push(
+  {
+    slug: 'metro',
+    name: 'Bengaluru Metro Route Finder',
+    subtitle: 'Graph-Based Metro Route Discovery Application',
+    status: 'Completed',
+    statusKind: 'done',
+    featured: false,
+    tech: ['Java', 'Java Swing', 'Graphs', 'DFS', 'HashMap', 'Recursion'],
+    short: 'A Java desktop application that finds routes across the Bengaluru metro network using graph traversal.',
+    overview: [
+      'Bengaluru Metro Route Finder models metro stations and their connections as a graph, then uses Depth First Search with recursion and backtracking to discover routes between stations.',
+      'The Java Swing interface reports the route, station count, interchange count and calculated fare.'
+    ],
+    problem: 'Finding a valid route, interchange count and fare across a metro network is a classic graph problem — this application solves it interactively.',
+    features: [
+      'Source and destination station selection',
+      'Graph-based metro network representation',
+      'DFS route discovery with backtracking',
+      'Station counting',
+      'Interchange detection and counting',
+      'Fare calculation'
+    ],
+    contribution: [
+      'HashMap-based graph representation',
+      'Depth First Search and recursion',
+      'Java Swing GUI and event handling'
+    ],
+    cover: 'assets/images/metro.png',
+    shots: ['assets/images/metro-1.jpg', 'assets/images/metro-2.png', 'assets/images/metro-3.png'],
+    live: null,
+    github: null
+  },
+  {
+    slug: 'cruzelab',
+    name: 'CruzeLab',
+    subtitle: 'Interactive Car Customization Platform',
+    status: 'Completed',
+    statusKind: 'done',
+    featured: false,
+    tech: ['HTML5', 'CSS3', 'JavaScript', 'Bootstrap 5', 'PHP', 'MySQL', 'XAMPP'],
+    short: 'A web platform for exploring and configuring cars, backed by PHP and MySQL.',
+    overview: [
+      'CruzeLab is an interactive web application centred on vehicle exploration and customisation through a responsive interface.',
+      'It combines HTML, CSS, Bootstrap and JavaScript on the front end with PHP and MySQL behind it.'
+    ],
+    problem: 'Exploring and customising vehicles online is usually a static catalogue experience — CruzeLab makes it an interactive workflow backed by a real database.',
+    features: [
+      'Vehicle exploration interface',
+      'Interactive customisation workflows',
+      'Responsive layouts',
+      'PHP backend functionality',
+      'MySQL database integration'
+    ],
+    contribution: ['Front-end interface and interaction', 'PHP backend', 'MySQL schema and queries'],
+    cover: 'assets/images/cruzelab.png',
+    shots: ['assets/images/cruzelab-1.png', 'assets/images/cruzelab-2.png', 'assets/images/cruzelab-3.png'],
+    live: null,
+    github: 'https://github.com/Jayashankar369085/cruzelab',
+    repo: 'https://github.com/Jayashankar369085/cruzelab',
+    firstCommit: '2025-07-26',
+    firstSha: '39bb1bb'
+  },
+  {
+    slug: 'gesture',
+    name: 'Gesture Car Infotainment',
+    subtitle: 'Touch-Free Vehicle Interface Prototype',
+    status: 'Prototype',
+    statusKind: 'done',
+    featured: false,
+    tech: ['Python', 'MediaPipe', 'Computer Vision', 'JavaScript'],
+    short: 'A computer-vision prototype that controls a car infotainment interface with hand gestures.',
+    overview: [
+      'Gesture-Controlled Car Infotainment explores touch-free interaction with automotive infotainment systems.',
+      'Python and MediaPipe perform real-time hand-landmark detection; recognised gestures are mapped to music, navigation and communication controls.'
+    ],
+    problem: 'Touching dashboard controls while driving splits attention — this prototype explores controlling the interface with hand gestures instead.',
+    features: [
+      'Real-time hand tracking',
+      'Gesture recognition',
+      'Touch-free interface interaction',
+      'Music, navigation and communication controls'
+    ],
+    contribution: ['Hand-landmark detection pipeline', 'Gesture-to-control mapping', 'Web interface'],
+    cover: 'assets/images/gesture.png',
+    shots: ['assets/images/gesture-1.png', 'assets/images/gesture-2.png', 'assets/images/gesture-3.png'],
+    live: null,
+    github: 'https://github.com/Jayashankar369085/Gesture_App',
+    repo: 'https://github.com/Jayashankar369085/Gesture_App',
+    firstCommit: '2026-03-12',
+    firstSha: '7e2f77b'
+  }
+);
+
+export const EXPERIENCES = [
+  {
+    kind: 'Job simulation · Forage',
+    title: 'Data Analytics',
+    org: 'Deloitte',
+    date: '30 Aug 2026',
+    description: 'Data analysis and forensic technology tasks, working from raw data to business insight.',
+    certificate: 'assets/certificates/deloitte-job-simulation.pdf',
+    certificateName: 'deloitte-job-simulation.pdf'
+  },
+  {
+    kind: 'Job simulation · Forage',
+    title: 'Explore Engineering',
+    org: 'GE Aerospace',
+    date: '30 Aug 2026',
+    description: 'Engineering job simulation worked through with the GE Aerospace team.',
+    certificate: 'assets/certificates/ge-aerospace-job-simulation.pdf',
+    certificateName: 'ge-aerospace-job-simulation.pdf'
+  }
+];
+
+export const HIGHLIGHTS = [
+  {
+    kind: 'Kaggle competition',
+    title: 'Kaggriculture — Autonomous Farming Agent',
+    issuer: 'Kaggle',
+    date: '2026',
+    description: 'Built an autonomous agent that manages a virtual farm — deciding what to plant, harvest and sell every turn against thousands of rival agents.',
+    certificate: null,
+    url: 'https://www.kaggle.com/jayashankar369085'
+  },
+  {
+    kind: 'Hackathon',
+    title: 'AssemblyAI Voice Agent Hackathon',
+    issuer: 'lablab.ai',
+    date: '2026',
+    description: 'Built InterVue AI, a voice AI interviewer that runs mock interviews and scores every answer.',
+    certificate: 'assets/certificates/assemblyai-voice-agent-hackathon.pdf',
+    url: 'https://main.dhoxch7krfvdk.amplifyapp.com/'
+  },
+  {
+    kind: 'Hackathon',
+    title: 'WeMakeDevs × AWS Hackathon',
+    issuer: 'Polaris School of Institution',
+    date: '2026',
+    description: 'Built VeriFYI, an AI tool that checks internship and job offers and flags the ones that look like scams.',
+    certificate: 'assets/certificates/wemakedevs-aws-hackathon.pdf',
+    url: 'https://main.d1o8jaoxaet2sg.amplifyapp.com/'
+  },
+  {
+    kind: 'Certification',
+    title: 'SAP Certification',
+    issuer: 'SAP',
+    date: '2026',
+    description: 'Enterprise software fundamentals and core business processes.',
+    certificate: 'assets/certificates/sap-certification.pdf',
+    url: null
+  },
+  {
+    kind: 'Certification',
+    title: 'AWS Certification',
+    issuer: 'Amazon Web Services',
+    date: '2026',
+    description: 'Cloud foundations and core AWS services for deploying and running applications.',
+    certificate: 'assets/certificates/aws-certification.pdf',
+    url: null
+  },
+  {
+    kind: 'Certification',
+    title: 'Google Cloud Computing Foundations',
+    issuer: 'Google Cloud',
+    date: '2025',
+    description: 'Cloud computing basics, big data and machine-learning concepts on Google Cloud.',
+    certificate: 'assets/certificates/gccf-certification.pdf',
+    url: null
+  }
+];
+
+export const ACHIEVEMENTS = [
+  {
+    title: 'Outstanding Student',
+    range: '1st → 3rd year · ongoing',
+    description: 'Recognised as an Outstanding Student every academic year so far, linked to a college scholarship.',
+    tag: 'Scholarship-linked',
+    featured: true
+  },
+  {
+    title: 'WebXellence — 2nd Prize',
+    range: '2025',
+    description: 'Second place for web development, interface design and problem solving.',
+    tag: null,
+    featured: false
+  },
+  {
+    title: 'WebXellence — 3rd Prize',
+    range: '2024',
+    description: 'Third place for building and presenting a web-based software solution.',
+    tag: null,
+    featured: false
+  },
+  {
+    title: 'JPL Cricket — Runner-Up',
+    range: '2025',
+    description: 'Runner-up in the JPL Cricket Tournament.',
+    tag: null,
+    featured: false
+  },
+  {
+    title: 'JPL Cricket — Runner-up',
+    range: '2026',
+    description: 'Back-to-back finals in the JPL Cricket Tournament.',
+    tag: null,
+    featured: false
+  },
+  {
+    title: 'CSI Coding Challenge',
+    range: 'Coding',
+    description: 'Consolation prize for programming and algorithmic problem solving.',
+    tag: null,
+    featured: false
+  }
+];
+
+export const SOCIAL = [
+  { platform: 'github', label: 'GitHub', url: 'https://github.com/Jayashankar369085' },
+  { platform: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/jayashankar-p-a67315293' },
+  { platform: 'kaggle', label: 'Kaggle', url: 'https://www.kaggle.com/jayashankar369085' },
+  { platform: 'leetcode', label: 'LeetCode', url: 'https://leetcode.com/u/Jayashankar-P/' }
+];
+
+export const FALLBACK = {
+  profile: PROFILE,
+  skills: SKILLS,
+  projects: PROJECTS,
+  experiences: EXPERIENCES,
+  highlights: HIGHLIGHTS,
+  achievements: ACHIEVEMENTS,
+  social: SOCIAL
+};
+
+/* ------------------------------------------------------------
+   Remote fetch — one request per table, one abortable batch
+   ------------------------------------------------------------ */
+const TABLES = {
+  projects: 'select=*&is_published=eq.true&order=sort_order.asc',
+  experiences: 'select=*&is_published=eq.true&order=sort_order.asc',
+  highlights: 'select=*&is_published=eq.true&order=sort_order.asc',
+  achievements: 'select=*&is_published=eq.true&order=sort_order.asc',
+  skills: 'select=*&is_published=eq.true&order=sort_order.asc',
+  social_links: 'select=*&is_published=eq.true&order=sort_order.asc',
+  site_settings: 'select=*'
+};
+
+export function isConfigured() {
+  const env = window.SITE_ENV || {};
+  return Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY && !/^PASTE_/i.test(env.SUPABASE_ANON_KEY));
+}
+
+export async function fetchPublished() {
+  if (!isConfigured()) return null;
+
+  const env = window.SITE_ENV;
+  const base = String(env.SUPABASE_URL).replace(/\/+$/, '') + '/rest/v1/';
+  const headers = {
+    apikey: env.SUPABASE_ANON_KEY,
+    Authorization: 'Bearer ' + env.SUPABASE_ANON_KEY,
+    Accept: 'application/json'
+  };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), env.CONTENT_TIMEOUT_MS || 5000);
+
+  try {
+    const rows = await Promise.all(
+      Object.entries(TABLES).map(async ([table, params]) => {
+        const res = await fetch(base + table + '?' + params, {
+          headers,
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(table + ' responded ' + res.status);
+        return [table, await res.json()];
+      })
+    );
+    return Object.fromEntries(rows);
+  } catch (error) {
+    console.warn('[portfolio] Supabase content unavailable, keeping static content —', error.message);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
