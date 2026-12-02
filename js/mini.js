@@ -491,7 +491,7 @@ function buildIntervue(root) {
       const q = IV_SCRIPT[state.q];
       bubble(q.q, 'bot', 'QUESTION ' + String(state.q + 1).padStart(2, '0'));
       setText(root, '[data-iv-state]', 'Asking');
-      setProgress(state.q);
+      setProgress(state.q + 1);
     } },
     { hold: 1500, run: () => { dropTyping(); typing('Candidate is answering…'); setText(root, '[data-iv-state]', 'Listening'); } },
     { hold: 2200, run: () => {
@@ -784,13 +784,25 @@ export function bindMiniApps(root) {
       return;
     }
 
-    watch(mini, () => {
+    let started = false;
+    const begin = () => {
       if (entry.manualPause) return;
+      started = true;
       built.seq.start();
       built.seq.resume();
-    }, () => {
+    };
+
+    watch(mini, begin, () => {
       built.seq.pause();
     });
+
+    /* observers can be delayed (background tab, restored scroll position);
+       if the card is already on screen, start it anyway */
+    window.setTimeout(() => {
+      if (started) return;
+      const rect = mini.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) begin();
+    }, 700);
   });
 
   if (root.dataset.miniBound) return;
