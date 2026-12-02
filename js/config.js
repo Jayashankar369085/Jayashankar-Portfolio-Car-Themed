@@ -13,5 +13,16 @@
 window.SITE_ENV = {
   SUPABASE_URL: 'https://clnqsitwiqzmikjuistr.supabase.co',
   SUPABASE_ANON_KEY: '',
-  CONTENT_TIMEOUT_MS: 5000
+  CONTENT_TIMEOUT_MS: 5000,
+
+  /* Contact form delivery (EmailJS). These three values are public by
+     design — EmailJS keys are meant to run in the browser. Create a free
+     service at https://dashboard.emailjs.com, add an email template with
+     the variables from_name / reply_to / subject / message, then paste the
+     IDs below (or into the matching placeholders in .env).
+     Until they are filled the form validates and then opens the visitor's
+     mail app with the message pre-filled, so nothing is silently faked. */
+  EMAILJS_PUBLIC_KEY: '',
+  EMAILJS_SERVICE_ID: '',
+  EMAILJS_TEMPLATE_ID: ''
 };

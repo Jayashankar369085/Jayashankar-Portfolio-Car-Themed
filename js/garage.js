@@ -14,6 +14,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const pad = (value) => String(value).padStart(2, '0');
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => motionQuery.matches;
+const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
 const VEHICLES = [
   {
@@ -508,11 +509,24 @@ export function createGarage(options = {}) {
   let loadStarted = false;
   let failures = [];
 
+  /* on phones keep the 55 MB Fortuner and the Defender off the network
+     until the showroom is actually in view; desktop keeps the early
+     background preload of all three */
+  function waitForStage() {
+    return new Promise((resolve) => {
+      if (stageVisible) { resolve(); return; }
+      const timer = window.setInterval(() => {
+        if (stageVisible) { window.clearInterval(timer); resolve(); }
+      }, 400);
+    });
+  }
+
   async function loadAll() {
     if (loadStarted) return;
     loadStarted = true;
 
     for (const car of cars) {
+      if (car.index > 0 && coarsePointer && !stageVisible) await waitForStage();
       car.state = 'loading';
       updateLoadBar();
 
@@ -564,12 +578,15 @@ export function createGarage(options = {}) {
   function resize() {
     const width = stage.clientWidth || window.innerWidth;
     const height = stage.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    /* mobile quality tier: fewer device pixels, same composition */
+    const coarse = coarsePointer || width < 760;
+    const pixelCap = coarse ? 1.25 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
     renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(height, 1);
     const narrow = width / height < 0.95;
     camera.fov = narrow ? 40 : 34;
-    baseDistance = narrow ? 17.5 : 10.6;
+    baseDistance = narrow ? 16.2 : 9.8;
     compositionShift = narrow ? 0 : 1.6;
     cameraDistanceTarget = clamp(baseDistance * zoom, 6.6, 24);
     camera.updateProjectionMatrix();
@@ -708,9 +725,12 @@ export function createGarage(options = {}) {
 
   /* start loading shortly after the module is requested, even if the
      browser never fires the observer (e.g. restored scroll position) */
-  window.setTimeout(() => {
-    if (!loadStarted) loadAll();
-  }, 2500);
+  const armLoad = () => { if (!loadStarted) loadAll(); };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(armLoad, { timeout: 2200 });
+  } else {
+    window.setTimeout(armLoad, 1200);
+  }
 
   /* ---------------- render loop ---------------- */
   let lastFrame = performance.now();

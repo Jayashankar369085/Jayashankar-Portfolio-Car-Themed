@@ -146,3 +146,43 @@ missing, that section keeps its static markup — the page never breaks.
   project is woken (open the Supabase dashboard). No keep-alive jobs are
   used, per your zero-cost rules.
 - No claim of unlimited uptime or storage.
+
+## 8. Contact form delivery (EmailJS)
+
+The contact form validates in the browser, blocks duplicates, has a
+honeypot and a 45-second client-side rate limit. Delivery itself uses
+[EmailJS](https://www.emailjs.com), which is the right fit for this
+static, no-build site: it is called straight from the browser with a
+public key, so no secret is ever committed.
+
+**Status: action needed.** Until the three IDs below are filled, the form
+does not claim success — on submit it opens the visitor's mail app with
+the name, email, subject and message already written.
+
+1. Create a free account at <https://dashboard.emailjs.com>.
+2. **Email Services → Add New Service** and connect
+   `jayashankaryt14@gmail.com` (Gmail). Copy the **Service ID**.
+3. **Email Templates → New Template**. Use these variables in the body:
+   `{{from_name}}`, `{{reply_to}}`, `{{subject}}`, `{{message}}`.
+   Set **To Email** to `jayashankaryt14@gmail.com`. Copy the
+   **Template ID**.
+4. **Account → General** and copy the **Public Key**.
+5. Paste the three values into `js/config.js`:
+
+   ```js
+   EMAILJS_PUBLIC_KEY: '...',
+   EMAILJS_SERVICE_ID: '...',
+   EMAILJS_TEMPLATE_ID: '...'
+   ```
+
+6. In EmailJS **Account → Security**, restrict allowed origins to your
+   deployment domain and `http://127.0.0.1:8137` for local testing.
+
+These keys are public by design (they only permit sending through your
+template, limited by allowed origins). Never put an EmailJS *private*
+key, a Gmail app password or any other secret in `js/config.js` or in
+git — `.env` files stay untracked.
+
+Duplicate prevention, validation, the honeypot and the rate limit all run
+before any request; a failed request shows a retry message and the direct
+email address instead of a false success.

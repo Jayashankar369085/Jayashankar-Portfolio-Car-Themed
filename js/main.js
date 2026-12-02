@@ -6,6 +6,7 @@
 
 import { FALLBACK, fetchPublished } from './data.js';
 import { mapContent } from './remote-content.js';
+import { hasMini, miniAppMarkup, bindMiniApps } from './mini.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -39,7 +40,7 @@ const PROJECT_META = {
   imperial: { label: 'Full-stack · Web', tags: ['web'] },
   metro: { label: 'Web · Utility', tags: ['web'] },
   cruzelab: { label: 'Full-stack · Web', tags: ['web'] },
-  gesture: { label: 'Computer vision', tags: ['cv', 'ai'] }
+  gesture: { label: 'Automotive · CV', tags: ['cv', 'ai'] }
 };
 
 const WORK_FILTERS = [
@@ -275,14 +276,17 @@ function renderProjects() {
       project.github ? `<a href="${esc(project.github)}" target="_blank" rel="noopener" data-cursor="CODE">Source ↗</a>` : ''
     ].join('');
 
+    const mini = hasMini(project.slug) ? miniAppMarkup(project.slug) : '';
+
     return `
-      <article class="case${index === 0 ? ' case--flagship' : ''}" data-category="${meta.tags.join(' ')}" data-reveal style="--reveal-delay:${((index % 3) * 0.06).toFixed(2)}s">
+      <article class="case${index === 0 ? ' case--flagship' : ''}${mini ? ' case--mini' : ''}" data-category="${meta.tags.join(' ')}" data-reveal style="--reveal-delay:${((index % 3) * 0.06).toFixed(2)}s">
         <span class="case__ghost" aria-hidden="true">${pad(index + 1)}</span>
         <div class="case__body">
           <div class="case__meta">
             <span class="case__no mono">${pad(index + 1)} <i>/ ${pad(total)}</i></span>
             <span class="case__status${project.statusKind === 'live' ? ' is-live' : ''}"><i></i>${esc(project.status)}</span>
             <span class="case__cat mono">${esc(meta.label)}</span>
+            ${mini ? '<span class="case__demo mono">Interactive demo</span>' : ''}
           </div>
           <h3 class="case__title">${esc(project.name)}</h3>
           <p class="case__sub">${esc(project.subtitle)}</p>
@@ -299,8 +303,8 @@ function renderProjects() {
         <figure class="case__media">
           <span class="case__disc">${disc(index, project.firstCommit ? project.firstCommit.slice(0, 4) : '2026')}</span>
           <div class="case__frame" data-tilt>
-            <div class="case__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">${esc(project.slug)}.build</span></div>
-            <div class="case__shot">${shot}</div>
+            <div class="case__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">${esc(project.slug)}.${mini ? 'preview' : 'build'}</span></div>
+            <div class="case__shot${mini ? ' case__shot--mini' : ''}">${mini || shot}</div>
           </div>
           <figcaption class="case__cap mono"><span>CASE ${pad(index + 1)}</span><span>${esc(meta.label)}</span></figcaption>
           ${sealMarkup(project, index)}
@@ -308,6 +312,7 @@ function renderProjects() {
       </article>`;
   }).join('');
 
+  bindMiniApps(list);
   buildFilters();
   if (state.ready) observeReveals(list);
   initTilt();
@@ -1077,6 +1082,151 @@ if (copyBtn) {
     const original = label.textContent;
     label.textContent = copied ? 'Copied ✓' : 'Select the address above';
     window.setTimeout(() => { label.textContent = original; }, 1800);
+  });
+}
+
+/* -------------------------------------------------------------
+   CONTACT FORM — validated, honeypotted, rate-limited delivery
+   through EmailJS. With no keys configured the form never claims a
+   send: it opens the visitor's mail app with the message ready.
+   ------------------------------------------------------------- */
+const contactForm = $('#contactForm');
+if (contactForm) {
+  const statusEl = $('#contactStatus');
+  const submitEl = $('#contactSubmit');
+  const honeypot = contactForm.querySelector('[name="company"]');
+  const RATE_KEY = 'js-contact-last';
+  const RATE_MS = 45000;
+
+  const validators = {
+    name: (value) => (value.trim().length >= 2 ? '' : 'Please enter your name.'),
+    email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? '' : 'Enter a valid email address.'),
+    subject: (value) => (value.trim().length >= 3 ? '' : 'Add a short subject.'),
+    message: (value) => (value.trim().length >= 10 ? '' : 'Tell me a little more — at least 10 characters.')
+  };
+
+  const setStatus = (text, kind) => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = 'contact-form__status mono' + (kind ? ' is-' + kind : '');
+  };
+
+  const checkField = (name) => {
+    const input = contactForm.elements[name];
+    const error = contactForm.querySelector('[data-err-for="' + name + '"]');
+    if (!input || !validators[name] || !error) return true;
+    const message = validators[name](input.value);
+    error.textContent = message;
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    input.closest('.field').classList.toggle('has-error', Boolean(message));
+    return !message;
+  };
+
+  Object.keys(validators).forEach((name) => {
+    const input = contactForm.elements[name];
+    if (!input) return;
+    input.addEventListener('blur', () => checkField(name));
+    input.addEventListener('input', () => {
+      const error = contactForm.querySelector('[data-err-for="' + name + '"]');
+      if (error && error.textContent) checkField(name);
+    });
+  });
+
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitEl && submitEl.disabled) return;
+
+    if (honeypot && honeypot.value.trim()) {
+      setStatus('This message was flagged as spam. Please email me directly instead.', 'error');
+      return;
+    }
+
+    const fields = {
+      name: contactForm.elements.name.value.trim(),
+      email: contactForm.elements.email.value.trim(),
+      subject: contactForm.elements.subject.value.trim(),
+      message: contactForm.elements.message.value.trim()
+    };
+
+    const results = Object.keys(validators).map((name) => checkField(name));
+    if (results.includes(false)) {
+      setStatus('Check the highlighted fields and try again.', 'error');
+      const firstInvalid = contactForm.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    let last = 0;
+    try { last = Number(window.localStorage.getItem(RATE_KEY) || 0); } catch (error) { last = 0; }
+    if (Date.now() - last < RATE_MS) {
+      const wait = Math.ceil((RATE_MS - (Date.now() - last)) / 1000);
+      setStatus('Please wait ' + wait + 's before sending another message.', 'error');
+      return;
+    }
+
+    const env = window.SITE_ENV || {};
+    const configured = Boolean(env.EMAILJS_PUBLIC_KEY && env.EMAILJS_SERVICE_ID && env.EMAILJS_TEMPLATE_ID);
+
+    if (!configured) {
+      const body = 'Name: ' + fields.name + '\nEmail: ' + fields.email + '\n\n' + fields.message;
+      const mailto = 'mailto:' + state.content.profile.email
+        + '?subject=' + encodeURIComponent('[Portfolio] ' + fields.subject)
+        + '&body=' + encodeURIComponent(body);
+      setStatus('Email delivery is not configured yet — opening your mail app with the message ready to send.', 'warn');
+      window.location.href = mailto;
+      return;
+    }
+
+    const originalLabel = submitEl ? $('span', submitEl).textContent : '';
+    if (submitEl) {
+      submitEl.disabled = true;
+      submitEl.setAttribute('aria-busy', 'true');
+      const label = $('span', submitEl);
+      if (label) label.textContent = 'Sending…';
+    }
+    setStatus('Sending your message…', 'pending');
+
+    try {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: env.EMAILJS_SERVICE_ID,
+          template_id: env.EMAILJS_TEMPLATE_ID,
+          user_id: env.EMAILJS_PUBLIC_KEY,
+          template_params: {
+            from_name: fields.name,
+            reply_to: fields.email,
+            subject: fields.subject,
+            message: fields.message,
+            to_email: state.content.profile.email
+          }
+        })
+      });
+      if (!response.ok) throw new Error('EmailJS responded ' + response.status);
+
+      try { window.localStorage.setItem(RATE_KEY, String(Date.now())); } catch (error) { /* storage blocked */ }
+      contactForm.reset();
+      Object.keys(validators).forEach((name) => {
+        const error = contactForm.querySelector('[data-err-for="' + name + '"]');
+        const input = contactForm.elements[name];
+        if (error) error.textContent = '';
+        if (input) {
+          input.setAttribute('aria-invalid', 'false');
+          input.closest('.field').classList.remove('has-error');
+        }
+      });
+      setStatus('Message sent. Thank you — I will reply to ' + fields.email + ' soon.', 'success');
+    } catch (error) {
+      setStatus('The message could not be sent. Please try again or email ' + state.content.profile.email + ' directly.', 'error');
+    } finally {
+      if (submitEl) {
+        submitEl.disabled = false;
+        submitEl.removeAttribute('aria-busy');
+        const label = $('span', submitEl);
+        if (label) label.textContent = originalLabel || 'Send message';
+      }
+    }
   });
 }
 

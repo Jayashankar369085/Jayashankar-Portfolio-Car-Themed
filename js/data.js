@@ -128,7 +128,7 @@ export const PROJECTS = [
     subtitle: 'Internship & Job Scam Detector for Students',
     status: 'Live',
     statusKind: 'live',
-    featured: true,
+    featured: false,
     tech: ['AI', 'Web', 'Student Safety'],
     short: 'Helps students check whether an internship or job offer is genuine before they apply.',
     overview: [
@@ -252,13 +252,13 @@ PROJECTS.push(
   },
   {
     slug: 'gesture',
-    name: 'Gesture Car Infotainment',
-    subtitle: 'Touch-Free Vehicle Interface Prototype',
+    name: 'Gestura',
+    subtitle: 'Gesture-Controlled Automotive Infotainment',
     status: 'Prototype',
     statusKind: 'done',
-    featured: false,
+    featured: true,
     tech: ['Python', 'MediaPipe', 'Computer Vision', 'JavaScript'],
-    short: 'A computer-vision prototype that controls a car infotainment interface with hand gestures.',
+    short: 'A computer-vision prototype that lets you drive a car infotainment system with hand gestures.',
     overview: [
       'Gesture-Controlled Car Infotainment explores touch-free interaction with automotive infotainment systems.',
       'Python and MediaPipe perform real-time hand-landmark detection; recognised gestures are mapped to music, navigation and communication controls.'
@@ -280,6 +280,16 @@ PROJECTS.push(
     firstSha: '7e2f77b'
   }
 );
+
+/* The first three cards are the interactive showcase: InterVue AI,
+   MediAssist and Gestura, in that fixed order. Everything else keeps
+   its original order in the compact grid. */
+const FEATURED_ORDER = ['intervue', 'mediassist', 'gesture'];
+PROJECTS.sort((a, b) => {
+  const ai = FEATURED_ORDER.indexOf(a.slug);
+  const bi = FEATURED_ORDER.indexOf(b.slug);
+  return (ai === -1 ? FEATURED_ORDER.length : ai) - (bi === -1 ? FEATURED_ORDER.length : bi);
+});
 
 export const EXPERIENCES = [
   {
