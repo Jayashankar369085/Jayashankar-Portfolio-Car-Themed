@@ -577,17 +577,94 @@ const ignitionEl = $('#ignition');
 const igniterEl = $('#igniter');
 const coverEl = $('#ignitionCover');
 const startEl = $('#startBtn');
+const lidEl = $('#ignitionLid');
 const hintEl = $('#ignitionHint');
 
 let armed = false;
 let started = false;
+
+/* ---------------- engine sound (user initiated) ---------------- */
+const soundEl = $('#ignSound');
+let soundOn = (() => { try { return localStorage.getItem('jp-sound') !== 'off'; } catch (err) { return true; } })();
+let audioCtx = null;
+let engineNodes = null;
+
+function paintSoundLabel() {
+  if (!soundEl) return;
+  soundEl.textContent = soundOn ? 'Sound on' : 'Sound off';
+  soundEl.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+}
+paintSoundLabel();
+
+if (soundEl) soundEl.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('jp-sound', soundOn ? 'on' : 'off'); } catch (err) { /* private mode */ }
+  paintSoundLabel();
+  if (!soundOn) stopEngine();
+});
+
+function startEngine() {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 420;
+    const o1 = audioCtx.createOscillator();
+    const o2 = audioCtx.createOscillator();
+    o1.type = 'sawtooth';
+    o2.type = 'square';
+    o1.frequency.setValueAtTime(22, t);
+    o2.frequency.setValueAtTime(33, t);
+    o1.frequency.exponentialRampToValueAtTime(48, t + 0.5);
+    o2.frequency.exponentialRampToValueAtTime(72, t + 0.5);
+    o1.frequency.exponentialRampToValueAtTime(150, t + 0.95);
+    o2.frequency.exponentialRampToValueAtTime(225, t + 0.95);
+    o1.frequency.exponentialRampToValueAtTime(58, t + 1.9);
+    o2.frequency.exponentialRampToValueAtTime(87, t + 1.9);
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.exponentialRampToValueAtTime(0.28, t + 0.35);
+    master.gain.exponentialRampToValueAtTime(0.14, t + 2);
+    o1.connect(lp);
+    o2.connect(lp);
+    lp.connect(master);
+    master.connect(audioCtx.destination);
+    o1.start(t);
+    o2.start(t);
+    engineNodes = { o1, o2, master };
+  } catch (err) { /* audio is optional */ }
+}
+
+function stopEngine() {
+  const nodes = engineNodes;
+  const ctx = audioCtx;
+  if (!nodes || !ctx) return;
+  try {
+    const t = ctx.currentTime;
+    nodes.master.gain.cancelScheduledValues(t);
+    nodes.master.gain.setValueAtTime(Math.max(nodes.master.gain.value, 0.0001), t);
+    nodes.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    nodes.o1.frequency.exponentialRampToValueAtTime(18, t + 0.6);
+    nodes.o2.frequency.exponentialRampToValueAtTime(27, t + 0.6);
+    nodes.o1.stop(t + 0.65);
+    nodes.o2.stop(t + 0.65);
+  } catch (err) { /* already stopped */ }
+  engineNodes = null;
+}
 
 function armIgnition() {
   if (armed || started) return;
   armed = true;
   ignitionEl.classList.add('is-open');
   igniterEl.classList.add('is-armed');
+  if (lidEl) { lidEl.classList.remove('is-closed'); lidEl.classList.add('is-open'); }
   coverEl.setAttribute('aria-expanded', 'true');
+  coverEl.setAttribute('aria-label', 'Close the ignition cover');
   startEl.disabled = false;
   hintEl.textContent = 'Press start';
   const stateEl = $('#ignState');
@@ -601,6 +678,21 @@ function armIgnition() {
   }
 }
 
+function disarmIgnition() {
+  if (!armed || started) return;
+  armed = false;
+  ignitionEl.classList.remove('is-open', 'is-armed');
+  if (lidEl) { lidEl.classList.add('is-closed'); lidEl.classList.remove('is-open'); }
+  coverEl.setAttribute('aria-expanded', 'false');
+  coverEl.setAttribute('aria-label', 'Open the ignition cover');
+  startEl.disabled = true;
+  hintEl.textContent = 'Lift the cover';
+  const stateEl = $('#ignState');
+  if (stateEl) stateEl.textContent = 'STANDBY';
+  const revEl = $('#ignRev');
+  if (revEl) revEl.textContent = '0000';
+}
+
 function boot(skipped) {
   if (started) return;
   started = true;
@@ -610,8 +702,11 @@ function boot(skipped) {
     coverEl.setAttribute('aria-expanded', 'true');
   }
 
-  ignitionEl.classList.add('is-fired');
+  ignitionEl.classList.add('is-fired', 'is-pressed');
   igniterEl.classList.add('is-armed');
+  if (lidEl) { lidEl.classList.remove('is-closed'); lidEl.classList.add('is-open'); }
+  startEl.setAttribute('aria-pressed', 'true');
+  if (!reduced) startEngine();
   hintEl.textContent = 'Ignition live';
   const stateEl = $('#ignState');
   if (stateEl) stateEl.textContent = 'ENGAGED';
@@ -628,6 +723,7 @@ function boot(skipped) {
   const delay = pressDelay + launchDelay;
   window.setTimeout(() => {
     startEl.classList.remove('is-pressed');
+    ignitionEl.classList.remove('is-pressed');
     ignitionEl.classList.add('is-fired');
     if (!reduced && !skipped) {
       ignitionEl.classList.add('is-launching');
@@ -647,6 +743,7 @@ function boot(skipped) {
     playHeroVideo();
 
     window.setTimeout(() => { ignitionEl.hidden = true; }, reduced ? 80 : 1300);
+    window.setTimeout(stopEngine, 1400);
 
     if (window.location.hash) {
       const target = document.getElementById(window.location.hash.slice(1));
@@ -657,7 +754,11 @@ function boot(skipped) {
   }, delay);
 }
 
-if (coverEl) coverEl.addEventListener('click', armIgnition);
+if (coverEl) coverEl.addEventListener('click', () => {
+  if (started) return;
+  if (armed) disarmIgnition();
+  else armIgnition();
+});
 if (startEl) startEl.addEventListener('click', () => boot(false));
 const skipEl = $('#skipIntro');
 if (skipEl) skipEl.addEventListener('click', () => boot(true));

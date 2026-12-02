@@ -22,14 +22,14 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
-<link rel="stylesheet" href="css/style.css?v=34">
-<link rel="stylesheet" href="css/v6.css?v=34">
-<link rel="stylesheet" href="css/v7.css?v=34">
-<script src="js/config.js?v=34"></script>
+<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/v6.css?v=36">
+<link rel="stylesheet" href="css/v7.css?v=36">
+<script src="js/config.js?v=36"></script>
 </head>
 <body class="is-locked">
 
@@ -78,39 +78,129 @@
     <div class="igniter" id="igniter">
       <span class="igniter__halo" aria-hidden="true"></span>
 
-      <div class="igniter__unit" id="igniterUnit">
-        <span class="ig__shadow" aria-hidden="true"></span>
-
-        <div class="ig__shell" aria-hidden="true">
-          <div class="ig__carbon"></div>
-          <div class="ig__bezel"></div>
-          <div class="ig__neon"></div>
-          <div class="ig__well"></div>
+      <div class="igniter__unit ssb-root" id="igniterUnit">
+        <svg class="ssb-defs" aria-hidden="true" width="0" height="0" focusable="false">      <defs>
+        <linearGradient id="ssb-chrome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" /><stop offset="0.12" stop-color="#9a9a9a" />
+          <stop offset="0.45" stop-color="#151515" /><stop offset="0.8" stop-color="#6d6d6d" />
+          <stop offset="1" stop-color="#e8e8e8" />
+        </linearGradient>
+        <linearGradient id="ssb-chrome-h" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#0a0a0a" /><stop offset="0.2" stop-color="#bdbdbd" />
+          <stop offset="0.35" stop-color="#222" /><stop offset="0.7" stop-color="#8f8f8f" />
+          <stop offset="1" stop-color="#050505" />
+        </linearGradient>
+        <linearGradient id="ssb-black" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2c2c2c" /><stop offset="0.35" stop-color="#0a0a0a" />
+          <stop offset="1" stop-color="#161616" />
+        </linearGradient>
+        <linearGradient id="ssb-red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff5a48" /><stop offset="0.4" stop-color="#d80000" />
+          <stop offset="1" stop-color="#6a0000" />
+        </linearGradient>
+        <linearGradient id="ssb-red-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a00000" /><stop offset="1" stop-color="#3d0000" />
+        </linearGradient>
+        <radialGradient id="ssb-ringfill" cx="0.5" cy="0.5" r="0.6">
+          <stop offset="0.55" stop-color="#000" /><stop offset="1" stop-color="#4a0000" />
+        </radialGradient>
+        <linearGradient id="ssb-cavity" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b1b1b" /><stop offset="0.5" stop-color="#050505" />
+          <stop offset="1" stop-color="#3a0000" />
+        </linearGradient>
+        <linearGradient id="ssb-btn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#262626" /><stop offset="0.5" stop-color="#050505" />
+          <stop offset="1" stop-color="#000" />
+        </linearGradient>
+        <pattern id="ssb-carbon" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <rect width="14" height="14" fill="#0b0b0b" />
+          <rect width="7" height="7" fill="#1d1d1d" />
+          <rect x="7" y="7" width="7" height="7" fill="#1d1d1d" />
+          <rect width="14" height="1" fill="#000" opacity=".6" />
+        </pattern>
+        <filter id="ssb-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+        <filter id="ssb-glow-soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="22" />
+        </filter>
+      </defs>
+        </svg>
+      <svg class="ssb-layer ssb-layer--base" viewBox="0 0 1270 1240" aria-hidden="true">
+        <path d="M512.9 470.0L757.1 470.0L859.4 496.4L955.1 674.6L965.0 750.5L839.6 1093.7L776.9 1130.0L493.1 1130.0L430.4 1093.7L305.0 750.5L314.9 674.6L410.6 496.4Z" fill="#ff1200" opacity="0.18" filter="url(#ssb-glow-soft)" />
+        <path d="M501.1 494.0L768.9 494.0L881.2 521.8L986.1 709.8L997.0 789.8L859.4 1151.7L790.7 1190.0L479.3 1190.0L410.6 1151.7L273.0 789.8L283.9 709.8L388.8 521.8Z" fill="url(#ssb-chrome)" stroke="#000" stroke-width="3" stroke-linejoin="round" />
+        <path d="M505.9 507.0L764.1 507.0L872.3 533.8L973.5 714.7L984.0 791.8L851.4 1140.2L785.1 1177.0L484.9 1177.0L418.6 1140.2L286.0 791.8L296.5 714.7L397.7 533.8Z" fill="url(#ssb-black)" stroke-linejoin="round" />
+        <path d="M509.2 516.0L760.8 516.0L866.2 542.1L964.8 718.1L975.0 793.1L845.8 1132.1L781.2 1168.0L488.8 1168.0L424.2 1132.1L295.0 793.1L305.2 718.1L403.8 542.1Z" fill="none" stroke="url(#ssb-chrome)" stroke-width="3" stroke-linejoin="round" />
+        <path d="M515.9 538.0L754.1 538.0L854.0 562.6L947.3 729.0L957.0 799.8L834.6 1120.1L773.5 1154.0L496.5 1154.0L435.4 1120.1L313.0 799.8L322.7 729.0L416.0 562.6Z" fill="url(#ssb-carbon)" stroke-linejoin="round" />
+        <path d="M515.9 538.0L754.1 538.0L854.0 562.6L947.3 729.0L957.0 799.8L834.6 1120.1L773.5 1154.0L496.5 1154.0L435.4 1120.1L313.0 799.8L322.7 729.0L416.0 562.6Z" fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" />
+        <path d="M527.0 550.0L743.0 550.0L833.6 572.1L918.2 721.1L927.0 784.6L816.0 1071.6L760.6 1102.0L509.4 1102.0L454.0 1071.6L343.0 784.6L351.8 721.1L436.4 572.1Z" fill="url(#ssb-black)" stroke="url(#ssb-chrome)" stroke-width="7" stroke-linejoin="round" />
+        <path d="M538.1 566.0L731.9 566.0L813.2 585.7L889.1 718.5L897.0 775.1L797.4 1030.9L747.7 1058.0L522.3 1058.0L472.6 1030.9L373.0 775.1L380.9 718.5L456.8 585.7Z" fill="#050505" stroke="url(#ssb-chrome)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M544.7 574.0L725.3 574.0L800.9 592.1L871.7 714.1L879.0 766.1L786.3 1001.1L739.9 1026.0L530.1 1026.0L483.7 1001.1L391.0 766.1L398.3 714.1L469.1 592.1Z" fill="url(#ssb-black)" stroke="#000" stroke-width="3" stroke-linejoin="round" />
+        <g class="ssb-ring">
+          <path d="M555.8 582.0L714.2 582.0L780.5 597.7L842.6 703.5L849.0 748.6L767.7 952.4L727.0 974.0L543.0 974.0L502.3 952.4L421.0 748.6L427.4 703.5L489.5 597.7Z" fill="url(#ssb-ringfill)" stroke="#ff1a0a" stroke-width="26" stroke-linejoin="round" filter="url(#ssb-glow)" opacity="0.85" />
+          <path d="M555.8 582.0L714.2 582.0L780.5 597.7L842.6 703.5L849.0 748.6L767.7 952.4L727.0 974.0L543.0 974.0L502.3 952.4L421.0 748.6L427.4 703.5L489.5 597.7Z" fill="none" stroke="#ff2a18" stroke-width="12" stroke-linejoin="round" />
+          <path d="M555.8 582.0L714.2 582.0L780.5 597.7L842.6 703.5L849.0 748.6L767.7 952.4L727.0 974.0L543.0 974.0L502.3 952.4L421.0 748.6L427.4 703.5L489.5 597.7Z" fill="none" stroke="#ff9d8c" stroke-width="2.5" stroke-linejoin="round" opacity=".8" />
+          <path d="M566.2 606.0L703.8 606.0L761.5 619.6L815.4 711.4L821.0 750.5L750.3 927.3L715.0 946.0L555.0 946.0L519.7 927.3L449.0 750.5L454.6 711.4L508.5 619.6Z" fill="none" stroke="#ff2a18" stroke-width="6" stroke-linejoin="round" opacity=".9" />
+        </g>
+        <path d="M569.9 614.0L700.1 614.0L754.7 627.0L805.7 714.4L811.0 751.7L744.1 920.2L710.7 938.0L559.3 938.0L525.9 920.2L459.0 751.7L464.3 714.4L515.3 627.0Z" fill="#030303" stroke="url(#ssb-chrome)" stroke-width="4" stroke-linejoin="round" />
+        <g class="ssb-btn-g">
+          <path d="M572.8 619.0L697.2 619.0L749.2 631.5L798.0 715.7L803.0 751.6L739.2 913.8L707.2 931.0L562.8 931.0L530.8 913.8L467.0 751.6L472.0 715.7L520.8 631.5Z" fill="url(#ssb-btn)" stroke="#2a2a2a" stroke-width="3" stroke-linejoin="round" />
+          <path d="M575.8 627.0L694.2 627.0L743.8 638.8L790.2 718.8L795.0 752.8L734.2 906.7L703.8 923.0L566.2 923.0L535.8 906.7L475.0 752.8L479.8 718.8L526.2 638.8Z" fill="#fff" opacity=".07" class="ssb-gloss" />
+          <g font-family="Orbitron, Eurostile, 'Segoe UI', Arial, sans-serif" font-weight="800" text-anchor="middle">
+            <text x="635" y="725" font-size="50" fill="#fff" textLength="200" lengthAdjust="spacingAndGlyphs">START</text>
+            <text x="635" y="768" font-size="40" font-style="italic" fill="#ff1a0a" textLength="180" lengthAdjust="spacingAndGlyphs" class="ssb-engine">ENGINE</text>
+            <text x="635" y="815" font-size="44" fill="#fff" textLength="160" lengthAdjust="spacingAndGlyphs">STOP</text>
+          </g>
+        </g>
+      </svg>
+        <div class="ssb-lid is-closed" id="ignitionLid" aria-hidden="true">
+          <div class="ssb-front">          <svg class="ssb-face" viewBox="0 0 1270 480" aria-hidden="true">
+            <path d="M540 35H735L850 80L1010 285L1052 370L1056 396L1030 410L992 390L810 432H470L278 390L245 410L218 396L220 370L262 285L420 80Z" fill="url(#ssb-red)" stroke="#2a0000" stroke-width="3" stroke-linejoin="round" />
+            <path d="M420 80L540 35L565 62L470 112L305 300L262 285Z" fill="#ff8a7a" opacity=".38" />
+            <path d="M850 80L735 35L710 62L800 112L968 300L1010 285Z" fill="#fff" opacity=".16" />
+            <path d="M262 285L305 300L282 388L245 410L218 396L220 370Z" fill="url(#ssb-red-dark)" />
+            <path d="M1010 285L968 300L990 388L1030 410L1056 396L1052 370Z" fill="url(#ssb-red-dark)" />
+            <path d="M425 84L540 40H735" fill="none" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round" />
+            <path d="M232 372L266 292" fill="none" stroke="#ffd0c8" stroke-width="3" opacity=".6" stroke-linecap="round" />
+            <path d="M1040 372L1006 292" fill="none" stroke="#ffd0c8" stroke-width="3" opacity=".35" stroke-linecap="round" />
+            <path d="M470 175Q635 118 800 175L845 330Q842 392 800 402H470Q428 392 425 330Z" fill="url(#ssb-cavity)" stroke="#3a0000" stroke-width="4" stroke-linejoin="round" />
+            <ellipse cx="635" cy="398" rx="190" ry="14" fill="#ff1a0a" opacity=".35" filter="url(#ssb-glow)" />
+            <path d="M470 175Q635 118 800 175" fill="none" stroke="#ff6a58" stroke-width="2" opacity=".5" />
+            <rect x="545" y="50" width="185" height="44" rx="9" fill="#0d0000" stroke="#ff4a3a" stroke-width="2" />
+            <rect x="555" y="72" width="165" height="14" rx="5" fill="#a30000" opacity=".7" />
+          </svg></div>
+          <div class="ssb-back">          <svg class="ssb-face" viewBox="0 0 1270 480" aria-hidden="true">
+            <path d="M532.9 44.0L737.1 44.0L822.7 61.1L902.7 176.7L911.0 225.9L806.1 448.5L753.7 472.0L516.3 472.0L463.9 448.5L359.0 225.9L367.3 176.7L447.3 61.1Z" fill="url(#ssb-red)" stroke="#2a0000" stroke-width="4" stroke-linejoin="round" />
+            <path d="M544.0 70.0L726.0 70.0L802.3 85.0L873.6 186.6L881.0 229.8L787.5 425.3L740.8 446.0L529.2 446.0L482.5 425.3L389.0 229.8L396.4 186.6L467.7 85.0Z" fill="none" stroke="#7a0000" stroke-width="5" stroke-linejoin="round" />
+            <path d="M551.4 84.0L718.6 84.0L788.7 97.4L854.2 188.2L861.0 226.8L775.1 401.5L732.2 420.0L537.8 420.0L494.9 401.5L409.0 226.8L415.8 188.2L481.3 97.4Z" fill="url(#ssb-red-dark)" opacity=".55" stroke-linejoin="round" />
+            <path d="M635 40L760 150L700 440H570L510 150Z" fill="#ff7a68" opacity=".16" />
+            <path d="M635 40V440" stroke="#ff9a8a" stroke-width="3" opacity=".35" />
+            <path d="M535.1 50.0L734.9 50.0L818.6 66.6L896.9 179.0L905.0 226.8L802.4 443.1L751.1 466.0L518.9 466.0L467.6 443.1L365.0 226.8L373.1 179.0L451.4 66.6Z" fill="#fff" opacity=".12" class="ssb-sweep" />
+            <path d="M380 70L520 52H750" fill="none" stroke="#fff" stroke-width="3.5" opacity=".6" stroke-linecap="round" />
+            <rect x="580" y="438" width="110" height="16" rx="8" fill="#3d0000" opacity=".8" />
+          </svg></div>
         </div>
-
-        <button class="startbutton" id="startBtn" type="button" disabled aria-label="Start the engine and enter the portfolio">
-          <span class="startbutton__word">START</span>
-          <span class="startbutton__word startbutton__word--accent">ENGINE</span>
-          <span class="startbutton__word">STOP</span>
-          <span class="startbutton__press" aria-hidden="true"></span>
-        </button>
-
-        <span class="ig__hinge" aria-hidden="true"><i></i><i></i><b></b></span>
-
-        <button class="ignition__cover" id="ignitionCover" type="button" aria-expanded="false" aria-controls="startBtn" aria-label="Open the ignition cover">
-          <span class="ignition__cover-face">
-            <span class="ignition__cover-sheen" aria-hidden="true"></span>
-            <span class="ignition__cover-mark mono">START</span>
-            <span class="ignition__cover-grip" aria-hidden="true"><i></i><i></i><i></i></span>
-          </span>
-          <span class="ignition__cover-back" aria-hidden="true"><span class="mono">FLIP&nbsp;/&nbsp;START</span></span>
-        </button>
+      <svg class="ssb-layer ssb-layer--hinge" viewBox="0 0 1270 1240" aria-hidden="true">
+        <rect x="470" y="498" width="330" height="46" rx="10" fill="#050505" />
+        <rect x="574" y="438" width="132" height="86" rx="14" fill="url(#ssb-red)" stroke="#2a0000" stroke-width="3" />
+        <rect x="590" y="452" width="100" height="10" rx="5" fill="#ffb0a4" opacity=".6" />
+        <rect x="488" y="400" width="84" height="132" rx="18" fill="url(#ssb-chrome-h)" stroke="#000" stroke-width="3" />
+        <rect x="708" y="400" width="84" height="132" rx="18" fill="url(#ssb-chrome-h)" stroke="#000" stroke-width="3" />
+        <rect x="488" y="452" width="84" height="8" fill="#000" opacity=".7" />
+        <rect x="708" y="452" width="84" height="8" fill="#000" opacity=".7" />
+        <rect x="500" y="412" width="12" height="108" rx="6" fill="#fff" opacity=".28" />
+        <rect x="720" y="412" width="12" height="108" rx="6" fill="#fff" opacity=".28" />
+      </svg>
+        <button class="ssb-hit ssb-hit--lid" id="ignitionCover" type="button" aria-expanded="false" aria-controls="startBtn" aria-label="Open the ignition cover"></button>
+        <button class="ssb-hit ssb-hit--btn" id="startBtn" type="button" disabled aria-pressed="false" aria-label="Start the engine and enter the portfolio"></button>
       </div>
     </div>
 
     <p class="ignition__hint mono" id="ignitionHint">Lift the cover</p>
     <button class="ignition__skip mono" id="skipIntro" type="button">Skip intro →</button>
   </div>
+
+  <button class="ignition__sound mono" id="ignSound" type="button" aria-pressed="true">Sound on</button>
 
   <p class="ignition__foot mono">BENGALURU, IN <span>·</span> SOFTWARE DEVELOPER</p>
 </div>
@@ -592,6 +682,6 @@
   <span class="launch__flash"></span>
 </div>
 
-<script type="module" src="js/main.js?v=34"></script>
+<script type="module" src="js/main.js?v=36"></script>
 </body>
 </html>

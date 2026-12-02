@@ -372,6 +372,7 @@ export function createGarage(options = {}) {
     if (!material) return new THREE.MeshStandardMaterial({ color: 0x8a8a8a });
     if (material.isMeshStandardMaterial || material.isMeshPhysicalMaterial) {
       material.envMapIntensity = 1.15;
+      normaliseColour(material);
       maybePaint(material, car);
       return material;
     }
@@ -425,6 +426,36 @@ export function createGarage(options = {}) {
 
     materialCache.set(material, next);
     return next;
+  }
+
+  /* FBX conversions without their textures keep the exporter's unset slot:
+     a flat yellow at 48% alpha. Give every such part its real colour so
+     the car does not arrive painted high-visibility. */
+  function normaliseColour(material) {
+    const colour = material.color;
+    if (!colour || material.map) return;
+    const unset = colour.r > 0.97 && colour.g > 0.97 && colour.b < 0.04;
+    if (!unset) return;
+
+    const name = (material.name || '').toLowerCase();
+    const paint = /carpaint|bodypaint|paint/.test(name);
+    const chrome = /chrom|crom|alloy|rim|metal|silver/.test(name);
+
+    let hex = 0x2b2d32;
+    if (paint) hex = 0xf2f1ee;
+    else if (chrome) hex = 0xc7cbd1;
+    else if (/leather|seat|stitch/.test(name)) hex = 0x1a1714;
+    else if (/plastic|tyre|tire|rubber|black|grill|grille/.test(name)) hex = 0x101216;
+    else if (/decal|logo|badge/.test(name)) hex = 0x16181c;
+    else if (/light|lamp|ind_/.test(name)) hex = 0x2a0b0b;
+
+    colour.set(hex);
+    material.transparent = false;
+    material.opacity = 1;
+    material.depthWrite = true;
+    material.metalness = paint ? 0.5 : chrome ? 1 : 0.15;
+    material.roughness = paint ? 0.3 : chrome ? 0.2 : 0.72;
+    material.needsUpdate = true;
   }
 
   function maybePaint(material, car) {
