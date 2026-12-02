@@ -291,20 +291,40 @@ PROJECTS.sort((a, b) => {
   return (ai === -1 ? FEATURED_ORDER.length : ai) - (bi === -1 ? FEATURED_ORDER.length : bi);
 });
 
+/* Real employment first, then job simulations. The two are kept in
+   separate categories on the page and never presented as the same
+   thing: only Eduinx is professional experience. */
 export const EXPERIENCES = [
   {
-    kind: 'Job simulation · Forage',
-    title: 'Data Analytics',
+    kind: 'professional',
+    role: 'Software Engineer Intern',
+    org: 'Eduinx Pvt Ltd',
+    logo: 'assets/images/logos/eduinx.webp',
+    start: '17 Nov 2026',
+    end: 'Present',
+    expected: '16 May 2027',
+    duration: '6 months',
+    location: 'Bengaluru, Karnataka',
+    current: true,
+    description: 'Six-month software engineering internship at Eduinx Pvt Ltd, running from 17 November 2026 to 16 May 2027.'
+  },
+  {
+    kind: 'virtual',
+    title: 'Data Analytics Job Simulation',
     org: 'Deloitte',
+    program: 'Forage',
+    logo: 'assets/images/logos/deloitte.webp',
     date: '30 Aug 2026',
     description: 'Data analysis and forensic technology tasks, working from raw data to business insight.',
     certificate: 'assets/certificates/deloitte-job-simulation.pdf',
     certificateName: 'deloitte-job-simulation.pdf'
   },
   {
-    kind: 'Job simulation · Forage',
-    title: 'Explore Engineering',
+    kind: 'virtual',
+    title: 'Explore Engineering Job Simulation',
     org: 'GE Aerospace',
+    program: 'Forage',
+    logo: 'assets/images/logos/ge-aerospace.webp',
     date: '30 Aug 2026',
     description: 'Engineering job simulation worked through with the GE Aerospace team.',
     certificate: 'assets/certificates/ge-aerospace-job-simulation.pdf',

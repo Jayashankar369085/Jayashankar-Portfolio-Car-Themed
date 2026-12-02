@@ -22,7 +22,7 @@ window.SITE_ENV = {
      IDs below (or into the matching placeholders in .env).
      Until they are filled the form validates and then opens the visitor's
      mail app with the message pre-filled, so nothing is silently faked. */
-  EMAILJS_PUBLIC_KEY: '',
-  EMAILJS_SERVICE_ID: '',
-  EMAILJS_TEMPLATE_ID: ''
+  EMAILJS_PUBLIC_KEY: 'HjUn0HZ0Gq0Z1JKMr',
+  EMAILJS_SERVICE_ID: 'service_y64aff8',
+  EMAILJS_TEMPLATE_ID: 'template_7b9zl0n'
 };

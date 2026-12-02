@@ -7,6 +7,7 @@
 import { FALLBACK, fetchPublished } from './data.js';
 import { mapContent } from './remote-content.js';
 import { hasMini, miniAppMarkup, bindMiniApps } from './mini.js';
+import { SOCIAL_ICONS } from './icons.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -27,8 +28,8 @@ const SECTIONS = [
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
-  { id: 'credentials', label: 'Credentials' },
-  { id: 'results', label: 'Results' },
+  { id: 'credentials', label: 'Certifications' },
+  { id: 'results', label: 'Achievements' },
   { id: 'garage', label: 'Garage' },
   { id: 'contact', label: 'Contact' }
 ];
@@ -282,6 +283,7 @@ function renderProjects() {
       <article class="case${index === 0 ? ' case--flagship' : ''}${mini ? ' case--mini' : ''}" data-category="${meta.tags.join(' ')}" data-reveal style="--reveal-delay:${((index % 3) * 0.06).toFixed(2)}s">
         <span class="case__ghost" aria-hidden="true">${pad(index + 1)}</span>
         <div class="case__body">
+          ${index === 0 ? '<p class="case__flagship mono"><i></i>FLAGSHIP PROJECT</p>' : ''}
           <div class="case__meta">
             <span class="case__no mono">${pad(index + 1)} <i>/ ${pad(total)}</i></span>
             <span class="case__status${project.statusKind === 'live' ? ' is-live' : ''}"><i></i>${esc(project.status)}</span>
@@ -386,9 +388,11 @@ function renderTimeline(el, items, emptyLabel) {
           ${item.kind ? `<span class="tl__kind mono">${esc(item.kind)}</span>` : ''}
           ${item.tag ? `<span class="tl__tag mono">${esc(item.tag)}</span>` : ''}
         </div>
+        ${item.mark ? `<span class="tl__mark mono">${esc(item.mark)}</span>` : ''}
         <h3 class="tl__title">${esc(item.title)}</h3>
         ${item.sub ? `<p class="tl__sub">${esc(item.sub)}</p>` : ''}
         ${item.desc ? `<p class="tl__desc">${esc(item.desc)}</p>` : ''}
+        ${item.more ? `<details class="tl__more"><summary>Details</summary><p>${esc(item.more)}</p></details>` : ''}
         ${item.link ? `<a class="tl__link mono" href="${esc(item.link.href)}"${/^https?:/i.test(item.link.href) ? ' target="_blank" rel="noopener"' : ''} data-cursor="${esc(item.link.label.toUpperCase())}">${esc(item.link.label)} <span aria-hidden="true">↗</span></a>` : ''}
       </div>
     </article>`).join('');
@@ -402,27 +406,92 @@ function documentLink(item) {
   return null;
 }
 
-function renderRecord() {
-  const { experiences, highlights, achievements } = state.content;
+function issuerMark(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const known = { 'Amazon Web Services': 'AWS', 'Google Cloud': 'GCP', 'SAP': 'SAP', 'Kaggle': 'KGL', 'lablab.ai': 'LAB', 'Polaris School of Institution': 'WMD' };
+  if (known[text]) return known[text];
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length === 1) return text.slice(0, 3).toUpperCase();
+  return words.slice(0, 3).map((word) => word[0]).join('').toUpperCase();
+}
 
-  renderTimeline($('#experienceTimeline'), experiences.map((item) => ({
-    year: yearOf(item.date),
-    kind: item.kind,
-    title: item.org + (item.title ? ' · ' + item.title : ''),
-    desc: item.description,
-    link: item.certificate ? { href: item.certificate, label: 'Certificate' } : null
-  })), 'No experience entries yet.');
+function expLogo(item, variant) {
+  if (!item.logo) return '';
+  const mark = variant === 'professional' ? 'eduinx' : (String(item.org).toLowerCase().indexOf('deloitte') > -1 ? 'deloitte' : 'ge');
+  return `<div class="exp__logo exp__logo--${mark}"><img src="${esc(item.logo)}" alt="${esc(item.org)} logo" width="58" height="58" loading="lazy" decoding="async"></div>`;
+}
+
+function expProfessional(item) {
+  const dates = [
+    `<span><b>${esc(item.start || '2026')}</b> — ${esc(item.end || 'Present')}</span>`,
+    item.expected ? `<span>Expected completion <b>${esc(item.expected)}</b></span>` : '',
+    item.duration ? `<span>${esc(item.duration)}</span>` : '',
+    item.location ? `<span>${esc(item.location)}</span>` : ''
+  ].filter(Boolean).join('');
+
+  return `
+    <article class="exp__card" data-reveal>
+      ${expLogo(item, 'professional')}
+      <div class="exp__main">
+        <div class="exp__top">
+          <p class="exp__org">${esc(item.org)}</p>
+          ${item.current ? '<span class="exp__current"><i aria-hidden="true"></i>CURRENT</span>' : ''}
+        </div>
+        <h3 class="exp__role">${esc(item.role || item.title || '')}</h3>
+        <p class="exp__meta">${dates}</p>
+        <p class="exp__desc">${esc(item.description || '')}</p>
+      </div>
+    </article>`;
+}
+
+function expVirtual(item) {
+  return `
+    <article class="exp__card" data-reveal>
+      ${expLogo(item, 'virtual')}
+      <div class="exp__main">
+        <div class="exp__top">
+          <p class="exp__org">${esc(item.org)}${item.program ? '<span class="exp__tag mono">' + esc(item.program.toUpperCase()) + '</span>' : ''}</p>
+        </div>
+        <h3 class="exp__role">${esc(item.title || '')}</h3>
+        <p class="exp__meta"><span>${esc(item.date || '')}</span><span>Job simulation</span></p>
+        <p class="exp__desc">${esc(item.description || '')}</p>
+        ${item.certificate ? `<div class="exp__links"><a class="exp__link" href="${esc(item.certificate)}" target="_blank" rel="noopener" data-cursor="PDF">Certificate <span aria-hidden="true">↗</span></a></div>` : ''}
+      </div>
+    </article>`;
+}
+
+function renderExperience() {
+  const items = state.content.experiences || [];
+  const professional = items.filter((item) => item.kind === 'professional');
+  const virtual = items.filter((item) => item.kind !== 'professional');
+
+  const proBox = $('#professionalList');
+  if (proBox) proBox.innerHTML = professional.length ? professional.map(expProfessional).join('') : '<p class="timeline__empty mono">No professional experience published yet.</p>';
+
+  const virtualBox = $('#virtualList');
+  if (virtualBox) virtualBox.innerHTML = virtual.length ? virtual.map(expVirtual).join('') : '<p class="timeline__empty mono">No programs published yet.</p>';
+
+  if (state.ready) observeReveals($('#experienceRoad') || document);
+}
+
+function renderRecord() {
+  const { highlights, achievements } = state.content;
+
+  renderExperience();
 
   renderTimeline($('#credentialTimeline'), highlights
     .filter((item) => /certif/i.test(item.kind))
     .map((item) => ({
       year: yearOf(item.date),
       kind: item.kind,
+      mark: issuerMark(item.issuer),
       title: item.title,
       sub: item.issuer,
       desc: item.description,
+      more: item.description + ' Certificate available on request, or open it directly with the link below.',
       link: documentLink(item)
-    })), 'No credentials published yet.');
+    })), 'No certifications published yet.');
 
   const results = [
     ...highlights
@@ -471,15 +540,18 @@ function applyProfile() {
 function socialAnchor(item, variant) {
   const external = /^https?:/i.test(item.url);
   const attrs = external ? ' target="_blank" rel="noopener"' : '';
-  if (variant === 'hero') {
-    return `<li><a href="${esc(item.url)}"${attrs} data-cursor="${esc(item.label.toUpperCase())}">
-      ${esc(item.label)}<i aria-hidden="true">↗</i></a></li>`;
+  const icon = SOCIAL_ICONS[item.platform] || '';
+  const name = esc(item.label);
+  const cursor = esc(item.label.toUpperCase());
+  const badge = `<span class="social-ico__badge" aria-hidden="true">${icon}</span>`;
+
+  if (variant === 'footer') {
+    return `<a class="social-ico" href="${esc(item.url)}"${attrs} aria-label="${name}" title="${name} — opens in a new tab" data-cursor="${cursor}">${badge}<span class="social-ico__name">${name}</span></a>`;
   }
   if (variant === 'contact') {
-    return `<li><a href="${esc(item.url)}"${attrs} data-cursor="${esc(item.label.toUpperCase())}">
-      <span>${esc(item.platform)}</span><b>${esc(item.label)} ↗</b></a></li>`;
+    return `<li><a class="social-ico" href="${esc(item.url)}"${attrs} aria-label="${name}" title="${name} — opens in a new tab" data-cursor="${cursor}">${badge}<span class="social-ico__name">${name}</span></a></li>`;
   }
-  return `<a href="${esc(item.url)}"${attrs}>${esc(item.label)} ↗</a>`;
+  return `<li><a class="social-ico" href="${esc(item.url)}"${attrs} aria-label="${name}" title="${name} — opens in a new tab" data-tip="${name}" data-cursor="${cursor}">${badge}<span class="social-ico__name">${name}</span></a></li>`;
 }
 
 function renderSocial() {
@@ -546,9 +618,26 @@ function boot(skipped) {
   const revEl = $('#ignRev');
   if (revEl) revEl.textContent = '7800';
 
-  const delay = reduced ? 60 : skipped ? 240 : 900;
+  /* press → dashboard lights → launch → arrive. Nothing here is
+     required to read the portfolio; reduced motion skips straight
+     to the hero. */
+  const pressDelay = reduced ? 0 : skipped ? 60 : 210;
+  const launchDelay = reduced ? 0 : skipped ? 120 : 820;
+  startEl.classList.add('is-pressed');
+
+  const delay = pressDelay + launchDelay;
+  window.setTimeout(() => {
+    startEl.classList.remove('is-pressed');
+    ignitionEl.classList.add('is-fired');
+    if (!reduced && !skipped) {
+      ignitionEl.classList.add('is-launching');
+      document.body.classList.add('is-launching');
+    }
+  }, pressDelay);
+
   window.setTimeout(() => {
     ignitionEl.classList.add('is-dismissed');
+    document.body.classList.remove('is-launching');
     document.body.classList.remove('is-locked');
     document.body.classList.add('is-live');
     document.documentElement.classList.remove('is-modal');
@@ -750,6 +839,14 @@ function computeScroll() {
     state.garageProgress = local;
     if (state.garage) state.garage.setProgress(local);
     if (!state.garageRequested && rect.top < window.innerHeight * 1.6) requestGarage();
+  }
+
+  const roadEl = $('#experienceRoad');
+  if (roadEl) {
+    const rect = roadEl.getBoundingClientRect();
+    const travel = rect.height + window.innerHeight * 0.15;
+    const local = clamp((window.innerHeight * 0.78 - rect.top) / Math.max(travel, 1), 0, 1);
+    roadEl.style.setProperty('--road', local.toFixed(4));
   }
 
   if (heroMediaEl && y < window.innerHeight * 1.4) {
@@ -1196,6 +1293,7 @@ if (contactForm) {
           user_id: env.EMAILJS_PUBLIC_KEY,
           template_params: {
             from_name: fields.name,
+            from_email: fields.email,
             reply_to: fields.email,
             subject: fields.subject,
             message: fields.message,

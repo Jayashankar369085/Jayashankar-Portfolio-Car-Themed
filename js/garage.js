@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -21,9 +22,10 @@ const VEHICLES = [
     key: 'thar',
     name: 'Thar Roxx',
     brand: 'Mahindra',
-    file: 'assets/models/thar/thar-roxx.dae',
-    format: 'dae',
-    megabytes: 12.2,
+    file: 'assets/models/thar/thar-roxx.glb',
+    format: 'glb',
+    megabytes: 0.9,
+    fallback: { file: 'assets/models/thar/thar-roxx.dae', format: 'dae', megabytes: 12.2 },
     photo: 'assets/images/cars/thar.png',
     ownership: 'Owned',
     tagline: 'Mine. Five doors, a ladder frame and every excuse to leave the city. The one in my parking spot.',
@@ -39,10 +41,15 @@ const VEHICLES = [
     key: 'fortuner',
     name: 'Fortuner',
     brand: 'Toyota',
-    file: 'assets/models/fortuner/fortuner.fbx',
-    format: 'fbx',
-    megabytes: 55.3,
-    resources: 'assets/models/fortuner/textures/',
+    file: 'assets/models/fortuner/fortuner-pack.glb',
+    format: 'glb',
+    megabytes: 5.4,
+    fallback: {
+      file: 'assets/models/fortuner/fortuner.fbx',
+      format: 'fbx',
+      megabytes: 55.3,
+      resources: 'assets/models/fortuner/textures/'
+    },
     photo: 'assets/images/cars/fortuner.png',
     ownership: 'Dream car',
     tagline: 'The long-haul dream. Body-on-frame confidence for everything the Thar cannot carry.',
@@ -58,9 +65,14 @@ const VEHICLES = [
     key: 'defender',
     name: 'Defender',
     brand: 'Land Rover',
-    file: 'assets/models/defender/defender.glb',
+    file: 'assets/models/defender/defender-pack.glb',
     format: 'glb',
-    megabytes: 35.3,
+    megabytes: 4.3,
+    fallback: {
+      file: 'assets/models/defender/defender.glb',
+      format: 'glb',
+      megabytes: 35.3
+    },
     photo: 'assets/images/cars/defender.png',
     ownership: 'Dream car',
     tagline: 'The icon I am working toward. Honest utility, modern engineering, unmistakable stance.',
@@ -457,35 +469,45 @@ export function createGarage(options = {}) {
   }
 
   /* ---------------- loading ---------------- */
-  function loaderFor(car) {
-    if (car.format === 'glb') return new GLTFLoader();
-    if (car.format === 'fbx') {
-      const loader = new FBXLoader();
-      if (car.resources) loader.setResourcePath(car.resources);
+  function loaderFor(source) {
+    if (source.format === 'glb') {
+      const loader = new GLTFLoader();
+      /* the packed models use EXT_meshopt_compression */
+      try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (error) { /* older loader */ }
       return loader;
     }
+    if (source.format === 'fbx') return new FBXLoader();
     return new ColladaLoader();
   }
 
-  function load(car) {
+  function loadOnce(source, car) {
     return new Promise((resolve, reject) => {
-      const loader = loaderFor(car);
+      const loader = loaderFor(source);
+      const bytes = (source.megabytes || car.megabytes) * 1024 * 1024;
       const onProgress = (event) => {
-        car.percent = event.total
-          ? event.loaded / event.total
-          : clamp(event.loaded / (car.megabytes * 1024 * 1024), 0, 0.95);
+        car.percent = event.total ? event.loaded / event.total : clamp(event.loaded / bytes, 0, 0.95);
         updateLoadBar();
       };
       const onLoad = (result) => {
-        if (car.format === 'glb') resolve(result.scene);
-        else if (car.format === 'fbx') resolve(result);
+        if (source.format === 'glb') resolve(result.scene);
+        else if (source.format === 'fbx') resolve(result);
         else resolve(result.scene);
       };
-
-      if (car.format === 'glb') loader.load(car.file, onLoad, onProgress, reject);
-      else if (car.format === 'fbx') loader.load(car.file, onLoad, onProgress, reject);
-      else loader.load(car.file, onLoad, onProgress, reject);
+      if (source.resources && loader.setResourcePath) loader.setResourcePath(source.resources);
+      loader.load(source.file, onLoad, onProgress, reject);
     });
+  }
+
+  /* optimized asset first; if it is missing or unreadable the original
+     file still renders instead of leaving an empty slot */
+  async function load(car) {
+    try {
+      return await loadOnce(car, car);
+    } catch (error) {
+      if (!car.fallback) throw error;
+      console.warn('[garage] ' + car.name + ' compact model unavailable, using the original file', error);
+      return loadOnce(car.fallback, car);
+    }
   }
 
   const totalWeight = cars.reduce((sum, car) => sum + car.megabytes, 0);
@@ -529,6 +551,9 @@ export function createGarage(options = {}) {
       if (car.index > 0 && coarsePointer && !stageVisible) await waitForStage();
       car.state = 'loading';
       updateLoadBar();
+
+      /* give the browser a frame to paint before parsing the next file */
+      await new Promise((resolve) => window.setTimeout(resolve, 24));
 
       try {
         const raw = await load(car);
@@ -580,7 +605,7 @@ export function createGarage(options = {}) {
     const height = stage.clientHeight || window.innerHeight;
     /* mobile quality tier: fewer device pixels, same composition */
     const coarse = coarsePointer || width < 760;
-    const pixelCap = coarse ? 1.25 : 2;
+    const pixelCap = coarse ? 1.1 : 1.75;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
     renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(height, 1);
@@ -734,6 +759,7 @@ export function createGarage(options = {}) {
 
   /* ---------------- render loop ---------------- */
   let lastFrame = performance.now();
+  let lastRender = 0;
   let elapsed = 0;
   let wasReady = null;
 
@@ -744,9 +770,14 @@ export function createGarage(options = {}) {
   function frame(now) {
     window.requestAnimationFrame(frame);
 
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    if (!stageVisible || !pageVisible) { lastFrame = now; return; }
+
+    /* frame budget: the showroom does not need 60 fps to look smooth,
+       and the free time keeps the page scrolling responsively */
+    if (now - lastRender < 26) return;
+    const dt = clamp((now - lastFrame) / 1000, 0.008, 0.05);
     lastFrame = now;
-    if (!stageVisible || !pageVisible) return;
+    lastRender = now;
 
     elapsed += dt;
 

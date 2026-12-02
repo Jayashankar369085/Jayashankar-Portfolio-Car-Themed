@@ -12,3 +12,6 @@ node_modules/
 # Supabase local dev artifacts (migrations in supabase/migrations are committed)
 supabase/.temp/
 _backup/
+
+# Local tooling used to compress the 3D models and render icon PNGs
+_tools/
