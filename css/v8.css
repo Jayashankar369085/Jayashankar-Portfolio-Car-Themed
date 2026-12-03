@@ -1,0 +1,347 @@
+/* ============================================================
+   20 · BMW M THEME
+   Motorsport blue and signal red over near-black, used as a
+   two-tone accent instead of the old single orange.
+   ============================================================ */
+html[data-theme='dark'],
+html[data-theme='light'] {
+  --accent: #1f7ad4;
+  --accent-soft: rgba(31, 122, 212, 0.16);
+  --m-blue: #0066b1;
+  --m-blue-hi: #4ba3e3;
+  --m-red: #e22718;
+  --m-stripe: linear-gradient(90deg, #0066b1 0%, #4ba3e3 52%, #e22718 100%);
+}
+
+.scrollbar i {
+  background: var(--m-stripe);
+  box-shadow: 0 0 14px rgba(31, 122, 212, 0.45);
+}
+
+.section__num { display: inline-flex; align-items: center; gap: 10px; }
+.section__num::before {
+  content: "";
+  width: clamp(18px, 2.2vw, 30px);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--m-stripe);
+}
+
+.section__title em,
+.hero__title em { color: var(--m-red); }
+
+.work-filter .filter.is-active { background: var(--m-blue); border-color: var(--m-blue); }
+.case__flagship { letter-spacing: 0.16em; opacity: 0.72; }
+.case__flagship i { background: var(--m-red); }
+
+/* ============================================================
+   21 · POINTERS — ring default, six car pointers on request
+   ============================================================ */
+html.has-cursor .pointer-glow { display: none !important; }
+
+.cursor__ring { border-color: color-mix(in srgb, var(--m-blue-hi) 55%, transparent); }
+.cursor.is-active .cursor__ring {
+  background-color: transparent;
+  border-color: color-mix(in srgb, var(--m-blue-hi) 90%, transparent);
+  box-shadow: none;
+}
+.cursor.is-down .cursor__ring { border-color: var(--m-red); opacity: 0.8; }
+.cursor__label { color: var(--m-blue-hi); }
+.cursor__dot { background: var(--m-red); }
+
+html.car-mode .cursor { opacity: 0 !important; }
+
+.car-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 11002;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.car-cursor.is-on { opacity: 1; }
+.car-cursor.is-out { opacity: 0; }
+.car-cursor--glow { filter: drop-shadow(0 0 10px rgba(255, 240, 170, 0.7)); }
+.car-cursor__inner { display: block; width: 100%; height: 100%; will-change: transform; }
+.car-cursor__inner svg { display: block; width: 100%; height: 100%; }
+
+.car-picker {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 11003;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.car-picker__toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--m-blue-hi) 35%, transparent);
+  border-radius: 50%;
+  background: rgba(10, 12, 16, 0.86);
+  color: var(--m-blue-hi);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.car-picker__toggle:hover { transform: scale(1.07); border-color: var(--m-red); box-shadow: 0 0 18px rgba(31, 122, 212, 0.35); }
+.car-picker__toggle:focus-visible { outline: 2px solid var(--m-blue-hi); outline-offset: 3px; }
+.car-picker__toggle svg { width: 22px; height: 22px; }
+.car-picker__toggle--car svg { width: 20px; height: 30px; }
+
+.car-picker__panel {
+  position: absolute;
+  right: 0;
+  bottom: 58px;
+  width: 250px;
+  padding: 14px;
+  border: 1px solid var(--v7-line);
+  border-radius: 14px;
+  background: rgba(10, 12, 16, 0.94);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.car-picker.is-open .car-picker__panel { opacity: 1; transform: none; pointer-events: auto; }
+.car-picker__title {
+  margin: 0 0 10px;
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--v7-dim);
+}
+.car-picker__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.car-picker__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  border: 1px solid var(--v7-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--v7-dim);
+  font: inherit;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, color 0.2s;
+}
+.car-picker__opt:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--m-blue-hi) 55%, transparent); color: var(--v7-ink); }
+.car-picker__opt.is-active { border-color: var(--m-blue-hi); background: rgba(31, 122, 212, 0.18); color: var(--v7-ink); }
+.car-picker__opt:focus-visible { outline: 2px solid var(--m-blue-hi); outline-offset: 2px; }
+.car-picker__prev { display: grid; place-items: center; width: 34px; height: 34px; }
+.car-picker__prev svg { height: 30px; width: auto; max-width: 100%; }
+.car-picker__prev--ring {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--m-blue-hi);
+  border-radius: 50%;
+}
+.car-picker__hint {
+  margin: 10px 0 0;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v7-faint);
+}
+
+/* ============================================================
+   22 · RECENT HIGHLIGHTS
+   ============================================================ */
+.hx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: clamp(30px, 4vw, 54px);
+}
+
+.hx {
+  position: relative;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--v7-line);
+  background: rgba(255, 255, 255, 0.015);
+  overflow: hidden;
+  transition: transform 0.45s var(--v7-ease), border-color 0.45s, background 0.45s;
+}
+.hx::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--m-stripe);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.5s var(--v7-ease);
+}
+.hx:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--m-blue-hi) 40%, transparent); background: rgba(255, 255, 255, 0.03); }
+.hx:hover::after { transform: scaleX(1); }
+.hx__glow {
+  position: absolute;
+  inset: -50% 30% 55% -20%;
+  background: radial-gradient(circle, rgba(31, 122, 212, 0.22), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.hx:hover .hx__glow { opacity: 1; }
+.hx__kind {
+  margin: 0 0 12px;
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--m-blue-hi);
+}
+.hx__title { margin: 0 0 8px; font-size: clamp(1.15rem, 1.5vw, 1.45rem); line-height: 1.2; }
+.hx__org {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  color: var(--v7-dim);
+}
+.hx__org .mono { font-size: 0.58rem; letter-spacing: 0.14em; color: var(--v7-faint); }
+.hx__desc { margin: 0 0 14px; font-size: 0.82rem; line-height: 1.6; color: var(--v7-dim); }
+.hx__metric {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--m-blue-hi) 30%, transparent);
+  border-radius: 999px;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v7-dim);
+}
+.hx__links { display: flex; flex-wrap: wrap; gap: 14px; }
+.hx__links a {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v7-ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--m-blue-hi) 45%, transparent);
+  padding-bottom: 2px;
+  transition: color 0.25s, border-color 0.25s;
+}
+.hx__links a:hover { color: var(--m-red); border-color: var(--m-red); }
+
+/* ============================================================
+   23 · CONFETTI (honours card)
+   ============================================================ */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 3; }
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 6px;
+  height: 11px;
+  border-radius: 1px;
+  opacity: 0;
+  transform: translate(0, 0) rotate(0deg);
+  animation: confettiFall 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes confettiFall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x, 0), calc(var(--y, 0) + 210px)) rotate(var(--r, 0deg)); }
+}
+
+/* ============================================================
+   24 · PROJECT GRID — three feature rows, the rest side by side
+   ============================================================ */
+@media (min-width: 1000px) {
+  #projectList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    align-items: start;
+  }
+  #projectList > .case--featured { grid-column: 1 / -1; }
+
+  #projectList > .case--compact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px;
+    border: 1px solid var(--v7-line);
+    background: rgba(255, 255, 255, 0.015);
+    transition: transform 0.45s var(--v7-ease), border-color 0.45s, background 0.45s;
+  }
+  #projectList > .case--compact:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--m-blue-hi) 38%, transparent);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  #projectList > .case--compact .case__media { order: -1; }
+  #projectList > .case--compact .case__ghost,
+  #projectList > .case--compact .case__seal,
+  #projectList > .case--compact .case__disc { display: none; }
+  #projectList > .case--compact .case__title { font-size: clamp(1.35rem, 1.7vw, 1.8rem); }
+  #projectList > .case--compact .case__line { display: none; }
+  #projectList > .case--compact .case__body { gap: 10px; }
+  #projectList > .case--compact .case__frame { box-shadow: none; }
+}
+
+/* ============================================================
+   25 · EXPERIENCE ROAD — smoother, gradient-lit
+   ============================================================ */
+.road__line { overflow: visible; }
+.road__line i { background: var(--m-stripe); box-shadow: 0 0 20px rgba(31, 122, 212, 0.55); will-change: transform; }
+.road__car { filter: drop-shadow(0 0 12px rgba(31, 122, 212, 0.5)); }
+.road__body { fill: var(--m-blue-hi); }
+.road__label i { background: var(--m-red); box-shadow: 0 0 10px rgba(226, 39, 24, 0.7); }
+
+/* ============================================================
+   26 · GESTURE SIMULATION — richer hand + scan
+   ============================================================ */
+.gs__hand { filter: drop-shadow(0 0 14px rgba(31, 122, 212, 0.45)); }
+.gs__joint { fill: var(--m-blue-hi); }
+.gs__bones path,
+.gs__bones line { stroke: rgba(75, 163, 227, 0.8); }
+.gs__pinch { fill: rgba(226, 39, 24, 0.18); stroke: var(--m-red); animation: gsPinch 3.6s ease-in-out infinite; }
+@keyframes gsPinch {
+  0%, 100% { opacity: 0.25; transform: scale(1); transform-origin: 56px 84px; }
+  50% { opacity: 0.9; transform: scale(1.35); transform-origin: 56px 84px; }
+}
+.gs__gesture { border-color: color-mix(in srgb, var(--m-blue-hi) 45%, transparent); }
+.gs__scanning { color: var(--m-blue-hi); }
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .gs__pinch { animation: none; }
+}
+
+/* confetti needs to spill out of the honours card */
+.tl--featured { position: relative; overflow: visible; }
+.confetti { z-index: 4; }
+
+/* gesture camera: travelling scan line */
+.gs__cam { position: relative; overflow: hidden; }
+.gs__cam::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34%;
+  background: linear-gradient(180deg, transparent, rgba(75, 163, 227, 0.22), transparent);
+  animation: gsSweep 3.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes gsSweep {
+  0% { top: -34%; }
+  100% { top: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs__cam::after { animation: none; opacity: 0; }
+}

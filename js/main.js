@@ -8,6 +8,7 @@ import { FALLBACK, fetchPublished } from './data.js';
 import { mapContent } from './remote-content.js';
 import { hasMini, miniAppMarkup, bindMiniApps } from './mini.js';
 import { SOCIAL_ICONS } from './icons.js';
+import { initCursor } from './cursor.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -30,6 +31,7 @@ const SECTIONS = [
   { id: 'experience', label: 'Experience' },
   { id: 'credentials', label: 'Certifications' },
   { id: 'results', label: 'Achievements' },
+  { id: 'highlights', label: 'Highlights' },
   { id: 'garage', label: 'Garage' },
   { id: 'contact', label: 'Contact' }
 ];
@@ -280,7 +282,7 @@ function renderProjects() {
     const mini = hasMini(project.slug) ? miniAppMarkup(project.slug) : '';
 
     return `
-      <article class="case${index === 0 ? ' case--flagship' : ''}${mini ? ' case--mini' : ''}" data-category="${meta.tags.join(' ')}" data-reveal style="--reveal-delay:${((index % 3) * 0.06).toFixed(2)}s">
+      <article class="case${index === 0 ? ' case--flagship' : ''}${index < 3 ? ' case--featured' : ' case--compact'}${mini ? ' case--mini' : ''}" data-category="${meta.tags.join(' ')}" data-reveal style="--reveal-delay:${((index % 3) * 0.06).toFixed(2)}s">
         <span class="case__ghost" aria-hidden="true">${pad(index + 1)}</span>
         <div class="case__body">
           ${index === 0 ? '<p class="case__flagship mono"><i></i>FLAGSHIP PROJECT</p>' : ''}
@@ -476,45 +478,121 @@ function renderExperience() {
 }
 
 function renderRecord() {
-  const { highlights, achievements } = state.content;
+  const { certifications, achievements, highlights } = state.content;
+  const allHighlights = highlights || [];
+  /* remote rows may still carry certificates inside "highlights"; keep the
+     two lists apart either way */
+  const certs = certifications || allHighlights.filter((item) => /certif/i.test(item.kind || ''));
+  const participation = certifications ? allHighlights : allHighlights.filter((item) => !/certif/i.test(item.kind || ''));
 
   renderExperience();
 
-  renderTimeline($('#credentialTimeline'), highlights
-    .filter((item) => /certif/i.test(item.kind))
-    .map((item) => ({
-      year: yearOf(item.date),
-      kind: item.kind,
-      mark: issuerMark(item.issuer),
-      title: item.title,
-      sub: item.issuer,
-      desc: item.description,
-      more: item.description + ' Certificate available on request, or open it directly with the link below.',
-      link: documentLink(item)
-    })), 'No certifications published yet.');
+  renderTimeline($('#credentialTimeline'), certs.map((item) => ({
+    year: yearOf(item.date),
+    kind: item.kind,
+    mark: issuerMark(item.issuer),
+    title: item.title,
+    sub: item.issuer,
+    desc: item.description,
+    more: item.description + ' Certificate available on request, or open it directly with the link below.',
+    link: documentLink(item)
+  })), 'No certifications published yet.');
 
-  const results = [
-    ...highlights
-      .filter((item) => !/certif/i.test(item.kind))
-      .map((item) => ({
-        year: yearOf(item.date),
-        kind: item.kind,
-        title: item.title,
-        sub: item.issuer,
-        desc: item.description,
-        link: documentLink(item)
-      })),
-    ...achievements.map((item) => ({
-      year: yearOf(item.range),
-      kind: 'Award',
-      title: item.title,
-      desc: item.description,
-      tag: item.tag || (item.featured ? 'Featured' : null),
-      featured: Boolean(item.featured)
-    }))
-  ];
+  renderTimeline($('#resultTimeline'), (achievements || []).map((item) => ({
+    year: yearOf(item.range),
+    kind: item.featured ? 'Honour' : 'Award',
+    title: item.title,
+    desc: item.description,
+    more: item.more,
+    tag: item.tag || null,
+    featured: Boolean(item.featured)
+  })), 'No results published yet.');
 
-  renderTimeline($('#resultTimeline'), results, 'No results published yet.');
+  renderHighlights(participation);
+  armConfetti();
+}
+
+/* -------------------------------------------------------------
+   RECENT HIGHLIGHTS — participation only, kept out of awards
+   ------------------------------------------------------------- */
+function renderHighlights(items) {
+  const grid = $('#highlightGrid');
+  if (!grid) return;
+
+  grid.innerHTML = items.map((item, index) => {
+    const links = [
+      item.certificate ? `<a href="${esc(item.certificate)}" target="_blank" rel="noopener" data-cursor="PDF">Certificate <span aria-hidden="true">↗</span></a>` : '',
+      item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" data-cursor="OPEN">Open <span aria-hidden="true">↗</span></a>` : ''
+    ].filter(Boolean).join('');
+
+    return `
+      <article class="hx" data-reveal style="--i:${index}">
+        <span class="hx__glow" aria-hidden="true"></span>
+        <p class="hx__kind mono">${esc(item.kind)}</p>
+        <h3 class="hx__title">${esc(item.title)}</h3>
+        <p class="hx__org">${esc(item.issuer)}<span class="mono">${esc(item.date)}</span></p>
+        <p class="hx__desc">${esc(item.description)}</p>
+        ${item.metric ? `<p class="hx__metric mono">${esc(item.metric)}</p>` : ''}
+        ${links ? `<div class="hx__links">${links}</div>` : ''}
+      </article>`;
+  }).join('');
+
+  if (state.ready) observeReveals(grid);
+}
+
+/* -------------------------------------------------------------
+   CONFETTI — fired once, when the honours card is first seen
+   ------------------------------------------------------------- */
+function armConfetti() {
+  const card = document.querySelector('#resultTimeline .tl--featured');
+  if (!card || reduced || card.dataset.confettiArmed) return;
+  card.dataset.confettiArmed = '1';
+
+  const shell = document.createElement('div');
+  shell.className = 'confetti';
+  shell.setAttribute('aria-hidden', 'true');
+  card.appendChild(shell);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      fire();
+    });
+  }, { threshold: 0.35 });
+
+  observer.observe(card);
+
+  /* observers can be delayed in background tabs, so poll until the card is
+     actually on screen once, then stop */
+  let tries = 0;
+  const poll = window.setInterval(() => {
+    tries += 1;
+    if (!shell.isConnected || shell.childElementCount) { window.clearInterval(poll); return; }
+    const rect = card.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
+      window.clearInterval(poll);
+      observer.disconnect();
+      fire();
+      return;
+    }
+    if (tries > 60) window.clearInterval(poll);
+  }, 400);
+
+  function fire() {
+    if (shell.childElementCount) return;
+    const colours = ['#1f7ad4', '#e22718', '#f2efe9', '#4ba3e3', '#0b0b0c'];
+    for (let i = 0; i < 30; i += 1) {
+      const bit = document.createElement('i');
+      bit.style.setProperty('--x', (Math.random() * 160 - 80).toFixed(1) + 'px');
+      bit.style.setProperty('--y', (-40 - Math.random() * 90).toFixed(1) + 'px');
+      bit.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      bit.style.setProperty('--d', (Math.random() * 0.35).toFixed(2) + 's');
+      bit.style.background = colours[i % colours.length];
+      shell.appendChild(bit);
+    }
+    window.setTimeout(() => { shell.remove(); }, 2600);
+  }
 }
 
 /* -------------------------------------------------------------
@@ -916,6 +994,9 @@ function updateActiveNav() {
   });
 }
 
+let roadTarget = 0;
+let roadCurrent = 0;
+
 function computeScroll() {
   const y = window.scrollY || window.pageYOffset || 0;
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -946,8 +1027,7 @@ function computeScroll() {
   if (roadEl) {
     const rect = roadEl.getBoundingClientRect();
     const travel = rect.height + window.innerHeight * 0.15;
-    const local = clamp((window.innerHeight * 0.78 - rect.top) / Math.max(travel, 1), 0, 1);
-    roadEl.style.setProperty('--road', local.toFixed(4));
+    roadTarget = clamp((window.innerHeight * 0.78 - rect.top) / Math.max(travel, 1), 0, 1);
   }
 
   if (heroMediaEl && y < window.innerHeight * 1.4) {
@@ -1039,11 +1119,9 @@ if (cursorVisible) document.documentElement.classList.add('has-cursor');
 
 /* a soft headlight pool that trails the pointer */
 function initPointerGlow() {
-  if (!finePointer || reduced || glowEl) return;
-  glowEl = document.createElement('div');
-  glowEl.className = 'pointer-glow';
-  glowEl.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(glowEl);
+  /* the soft pool that used to trail the pointer is gone: it read as a
+     grey shadow over every hovered element */
+  return;
 }
 
 initPointerGlow();
@@ -1559,6 +1637,12 @@ function loop(now) {
     computeScroll();
   }
 
+  const roadEl = $('#experienceRoad');
+  if (roadEl) {
+    roadCurrent += (roadTarget - roadCurrent) * (reduced ? 1 : 0.14);
+    roadEl.style.setProperty('--road', roadCurrent.toFixed(4));
+  }
+
   if (cursorVisible && cursorEl) {
     cursorPos.x += (pointer.x - cursorPos.x) * 0.22;
     cursorPos.y += (pointer.y - cursorPos.y) * 0.22;
@@ -1583,8 +1667,10 @@ applyProfile();
 renderSkills();
 renderProjects();
 renderRecord();
-renderSocial();
-initSkills();
+  renderSocial();
+  armConfetti();
+  initCursor();
+  initSkills();
 prepareHeadings();
 fitHeroName();
 initPortrait();

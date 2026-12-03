@@ -332,34 +332,7 @@ export const EXPERIENCES = [
   }
 ];
 
-export const HIGHLIGHTS = [
-  {
-    kind: 'Kaggle competition',
-    title: 'Kaggriculture — Autonomous Farming Agent',
-    issuer: 'Kaggle',
-    date: '2026',
-    description: 'Built an autonomous agent that manages a virtual farm — deciding what to plant, harvest and sell every turn against thousands of rival agents.',
-    certificate: null,
-    url: 'https://www.kaggle.com/jayashankar369085'
-  },
-  {
-    kind: 'Hackathon',
-    title: 'AssemblyAI Voice Agent Hackathon',
-    issuer: 'lablab.ai',
-    date: '2026',
-    description: 'Built InterVue AI, a voice AI interviewer that runs mock interviews and scores every answer.',
-    certificate: 'assets/certificates/assemblyai-voice-agent-hackathon.pdf',
-    url: 'https://main.dhoxch7krfvdk.amplifyapp.com/'
-  },
-  {
-    kind: 'Hackathon',
-    title: 'WeMakeDevs × AWS Hackathon',
-    issuer: 'Polaris School of Institution',
-    date: '2026',
-    description: 'Built VeriFYI, an AI tool that checks internship and job offers and flags the ones that look like scams.',
-    certificate: 'assets/certificates/wemakedevs-aws-hackathon.pdf',
-    url: 'https://main.d1o8jaoxaet2sg.amplifyapp.com/'
-  },
+export const CERTIFICATIONS = [
   {
     kind: 'Certification',
     title: 'SAP Certification',
@@ -389,11 +362,47 @@ export const HIGHLIGHTS = [
   }
 ];
 
+/* Things I took part in — hackathons, competitions, builds shown publicly.
+   These are not awards, so they live in their own section. */
+export const HIGHLIGHTS = [
+  {
+    kind: 'Kaggle competition',
+    title: 'Kaggriculture — Autonomous Farming Agent',
+    issuer: 'Kaggle',
+    date: '2026',
+    description: 'Built an autonomous agent that manages a virtual farm — deciding what to plant, harvest and sell every turn against thousands of rival agents.',
+    metric: 'Multi-agent simulation',
+    certificate: null,
+    url: 'https://www.kaggle.com/jayashankar369085'
+  },
+  {
+    kind: 'Hackathon',
+    title: 'AssemblyAI Voice Agent Hackathon',
+    issuer: 'lablab.ai',
+    date: '2026',
+    description: 'Built InterVue AI, a voice AI interviewer that runs mock interviews and scores every answer.',
+    metric: 'Voice agent build',
+    certificate: 'assets/certificates/assemblyai-voice-agent-hackathon.pdf',
+    url: 'https://main.dhoxch7krfvdk.amplifyapp.com/'
+  },
+  {
+    kind: 'Hackathon',
+    title: 'WeMakeDevs × AWS Hackathon',
+    issuer: 'Polaris School of Institution',
+    date: '2026',
+    description: 'Built VeriFYI, an AI tool that checks internship and job offers and flags the ones that look like scams.',
+    metric: 'Trust & safety build',
+    certificate: 'assets/certificates/wemakedevs-aws-hackathon.pdf',
+    url: 'https://main.d1o8jaoxaet2sg.amplifyapp.com/'
+  }
+];
+
 export const ACHIEVEMENTS = [
   {
     title: 'Outstanding Student',
     range: '1st → 3rd year · ongoing',
-    description: 'Recognised as an Outstanding Student every academic year so far, linked to a college scholarship.',
+    description: 'Recognised as an Outstanding Student in each academic year so far, and the recognition carries the college merit scholarship.',
+    more: 'Awarded by the department at the end of every academic year to students who combine academic standing with work outside the classroom. I have received it in the first, second and third year — three consecutive years — and it runs alongside a 9.32 CGPA while I build and ship the projects on this site. The award is tied to my college scholarship, which is why it matters more to me than a one-off prize.',
     tag: 'Scholarship-linked',
     featured: true
   },
@@ -446,6 +455,7 @@ export const FALLBACK = {
   skills: SKILLS,
   projects: PROJECTS,
   experiences: EXPERIENCES,
+  certifications: CERTIFICATIONS,
   highlights: HIGHLIGHTS,
   achievements: ACHIEVEMENTS,
   social: SOCIAL

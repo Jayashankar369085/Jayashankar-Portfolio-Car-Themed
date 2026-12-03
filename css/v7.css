@@ -1693,7 +1693,7 @@ body.is-launching .launch__flash { animation: launchFlash 1.15s ease-out forward
   height: var(--ssb-hinge);
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
-  transition: transform 1s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.35s;
+  transition: transform 1s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .ssb-lid.is-open { transform: rotateX(0deg); }
 .ssb-lid.is-closed { transform: rotateX(-180deg); }
@@ -1746,7 +1746,8 @@ body.is-launching .launch__flash { animation: launchFlash 1.15s ease-out forward
 .ssb-hit--btn { left: 36.5%; top: 49.5%; width: 27%; height: 26%; pointer-events: none; }
 .ignition.is-open .ssb-hit--btn { pointer-events: auto; }
 .ssb-hit:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff2a18; }
-.ssb-root:has(.ssb-hit--lid:hover) .ssb-lid { filter: brightness(1.09); }
+/* filter on the lid would flatten its 3D context and visibly warp the shape on hover */
+.ssb-root:has(.ssb-hit--lid:hover) .ssb-back .ssb-face { filter: brightness(1.07); }
 .ssb-root:has(.ssb-hit--btn:hover) .ssb-btn-g { filter: brightness(1.3); }
 
 /* engine sound toggle */
