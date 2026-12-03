@@ -130,8 +130,12 @@ function renderSkills() {
       tabindex="${index === 0 ? 0 : -1}" data-skill="${index}"
       data-cursor="${esc((group.mode || 'Mode').toUpperCase())}">
       <span class="mode-tab__i">${pad(index + 1)}</span>
-      <span class="mode-tab__name">${esc(group.name)}</span>
+      <span class="mode-tab__body">
+        <span class="mode-tab__name">${esc(group.name)}</span>
+        <span class="mode-tab__mode mono">${esc(group.mode || 'Mode')}</span>
+      </span>
       <span class="mode-tab__count">${pad(group.items.length)}</span>
+      <span class="mode-tab__bar" aria-hidden="true"><i></i></span>
     </button>`
   )).join('');
 
@@ -152,16 +156,39 @@ function selectSkill(index, focusPanel) {
 
   const panel = $('#skillPanel');
   if (!panel) return;
+
+  const total = Math.max(groups.length, 1);
+  const circumference = 2 * Math.PI * 52;
+  const dialOffset = (circumference * (1 - (index + 1) / total)).toFixed(1);
+
   panel.setAttribute('aria-labelledby', 'skillTab--' + index);
   panel.innerHTML = `
     <div class="modes__panel-inner">
-      <p class="mono" style="color:var(--ink-faint);margin-bottom:14px">
-        ${group.mode ? esc(group.mode.toUpperCase()) + ' MODE · ' : ''}${pad(group.items.length)} TOOLS
-      </p>
-      <h3 class="mode-title">${esc(group.name)}</h3>
+      <div class="modes__head">
+        <div class="modes__head-copy">
+          <p class="modes__eyebrow mono">
+            ${group.mode ? esc(group.mode.toUpperCase()) + ' MODE · ' : ''}${pad(group.items.length)} TOOLS
+          </p>
+          <h3 class="mode-title">${esc(group.name)}</h3>
+        </div>
+        <span class="modes__dial" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle class="modes__dial-ring" cx="60" cy="60" r="52"/>
+            <circle class="modes__dial-fill" cx="60" cy="60" r="52"
+              style="stroke-dasharray:${circumference.toFixed(1)};stroke-dashoffset:${dialOffset}"/>
+          </svg>
+          <b>${pad(index + 1)}</b>
+          <small class="mono">/ ${pad(total)}</small>
+        </span>
+      </div>
       <p class="mode-blurb">${esc(group.blurb)}</p>
       <ul class="mode-tools">
-        ${group.items.map((item, i) => `<li><span>${esc(item)}</span><span>${pad(i + 1)}</span></li>`).join('')}
+        ${group.items.map((item, i) => `
+          <li class="mode-tool" style="--i:${i};--w:${Math.max(42, 96 - i * 7)}%">
+            <span class="mode-tool__i mono">${pad(i + 1)}</span>
+            <span class="mode-tool__name">${esc(item)}</span>
+            <span class="mode-tool__bar" aria-hidden="true"><i></i></span>
+          </li>`).join('')}
       </ul>
     </div>`;
 

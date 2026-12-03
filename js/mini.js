@@ -331,20 +331,36 @@ const HAND_BONES = [
 const GESTURA_TRACKS = ['Midnight Drive', 'Carbon Bloom', 'Trinity Circle', 'Night Run'];
 
 function handSvg() {
-  const bones = HAND_BONES.map(([a, b]) => {
+  const bones = HAND_BONES.map(([a, b], i) => {
     const p = HAND_POINTS[a];
     const q = HAND_POINTS[b];
-    return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;
+    return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" style="--b:${i}"/>`;
   }).join('');
   const dots = HAND_POINTS.map(([x, y], i) => (
-    `<circle class="gs__joint" cx="${x}" cy="${y}" r="${i === 0 ? 4 : 2.6}" style="--j:${i}"/>`
+    `<circle class="gs__joint" cx="${x}" cy="${y}" r="${i === 0 ? 4.4 : 2.5}" style="--j:${i}"/>`
+  )).join('');
+  const tips = [4, 8, 12, 16, 20].map((i) => (
+    `<circle class="gs__tip" cx="${HAND_POINTS[i][0]}" cy="${HAND_POINTS[i][1]}" r="3.4" style="--j:${i}"/>`
   )).join('');
 
   return `
     <svg class="gs__hand" viewBox="0 0 200 200" role="img" aria-label="Simulated hand with 21 tracking landmarks">
+      <defs>
+        <radialGradient id="gsAura" cx="50%" cy="46%" r="58%">
+          <stop offset="0" stop-color="#63b8ff" stop-opacity="0.34"/>
+          <stop offset="0.62" stop-color="#1f7ad4" stop-opacity="0.10"/>
+          <stop offset="1" stop-color="#1f7ad4" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gsPalm" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#8fd0ff" stop-opacity="0.30"/>
+          <stop offset="1" stop-color="#1b5e96" stop-opacity="0.12"/>
+        </linearGradient>
+      </defs>
+      <circle class="gs__aura" cx="100" cy="112" r="82" fill="url(#gsAura)"/>
       <path class="gs__palm" d="M74 160c-8-12-9-24-2-30 4-4 8-3 10 2l4 8V96c0-6 9-6 9 0v22l6-32c1-6 10-5 10 1l-3 33 8-26c2-6 10-4 9 2l-6 30 7-17c2-5 10-3 9 3l-9 40c-2 12-12 22-26 24-14 2-24-3-30-11z"/>
       <g class="gs__bones">${bones}</g>
       <g class="gs__joints">${dots}</g>
+      <g class="gs__tips">${tips}</g>
       <circle class="gs__pinch" cx="56" cy="84" r="15"/>
     </svg>`;
 }
@@ -360,26 +376,31 @@ function gesturaMarkup() {
       <div class="mini__body gs">
         <div class="gs__cam" data-gs-cam>
           <span class="gs__grid" aria-hidden="true"></span>
-          <span class="gs__scanning mono">TRACKING</span>
+          <span class="gs__scanning mono"><i aria-hidden="true"></i>HAND DETECTED</span>
           ${handSvg()}
           <span class="gs__gesture mono" data-gs-label>OPEN HAND</span>
-          <span class="gs__meta mono">21 LANDMARKS · 30 FPS</span>
+          <span class="gs__meta mono">21 LANDMARKS · CAMERA-FREE</span>
         </div>
 
         <div class="gs__hud">
-          <div class="gs__row">
-            <span class="mono">VOLUME</span>
-            <span class="gs__vol" aria-hidden="true"><i data-gs-vol></i></span>
-            <b data-gs-volnum>42</b>
+          <div class="gs__dial-wrap">
+            <svg class="gs__dial" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="gs__dial-track" cx="50" cy="50" r="42"/>
+              <circle class="gs__dial-fill" data-gs-dial cx="50" cy="50" r="42" transform="rotate(-90 50 50)"/>
+            </svg>
+            <span class="gs__dial-val"><b data-gs-volnum>42</b><small class="mono">VOL</small></span>
           </div>
-          <div class="gs__row">
-            <span class="mono">TRACK</span>
-            <b data-gs-track>Midnight Drive</b>
+          <span class="gs__vol" aria-hidden="true"><i data-gs-vol></i></span>
+          <p class="gs__label mono">NOW PLAYING</p>
+          <b class="gs__track" data-gs-track>Midnight Drive</b>
+          <div class="gs__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="gs__label mono">PANEL</p>
+          <div class="gs__chips" data-gs-chips>
+            <span class="gs__chip is-on" data-gs-chip="Media">Media</span>
+            <span class="gs__chip" data-gs-chip="Climate">Climate</span>
+            <span class="gs__chip" data-gs-chip="Navigation">Nav</span>
           </div>
-          <div class="gs__row">
-            <span class="mono">PANEL</span>
-            <b data-gs-panel>Media</b>
-          </div>
+          <span class="gs__panel-value sr-only" data-gs-panel>Media</span>
           <div class="gs__route" aria-hidden="true">
             <svg viewBox="0 0 260 54" preserveAspectRatio="none">
               <path class="gs__route-line" d="M8 44 C 60 44, 62 12, 118 12 S 190 40, 252 10"/>
@@ -662,12 +683,21 @@ function buildGestura(root) {
   const volNum = root.querySelector('[data-gs-volnum]');
   const track = root.querySelector('[data-gs-track]');
   const panel = root.querySelector('[data-gs-panel]');
+  const dial = root.querySelector('[data-gs-dial]');
+  const chips = Array.from(root.querySelectorAll('[data-gs-chip]'));
   const state = { track: 0, volume: 42, step: 0 };
+  const DIAL_LEN = 2 * Math.PI * 42;
 
   const setVolume = (value) => {
     state.volume = value;
     if (vol) vol.style.width = value + '%';
     if (volNum) volNum.textContent = String(value).padStart(2, '0');
+    if (dial) dial.style.strokeDashoffset = String((DIAL_LEN * (1 - value / 100)).toFixed(2));
+  };
+
+  const setPanel = (name) => {
+    if (panel) panel.textContent = name;
+    chips.forEach((chip) => chip.classList.toggle('is-on', chip.dataset.gsChip === name));
   };
 
   const setLabel = (text) => { if (label) label.textContent = text; };
@@ -694,7 +724,7 @@ function buildGestura(root) {
     cam.classList.add('is-swipe-l');
     setLabel('SWIPE · NEXT TRACK');
     if (track) track.textContent = GESTURA_TRACKS[state.track];
-    if (panel) panel.textContent = 'Media';
+    setPanel('Media');
   };
 
   const navigate = () => {
@@ -703,14 +733,14 @@ function buildGestura(root) {
     void cam.offsetWidth;
     cam.classList.add('is-swipe-r');
     setLabel('HAND MOVE · NAVIGATE');
-    if (panel) panel.textContent = state.step % 2 ? 'Climate' : 'Navigation';
+    setPanel(state.step % 2 ? 'Climate' : 'Navigation');
   };
 
   const steps = [
     { hold: 1100, run: () => { clearPose(); setLabel('OPEN HAND · READY'); setVolume(42); } },
     { hold: 2100, run: () => {
       pinch();
-      if (panel) panel.textContent = 'Climate';
+      setPanel('Climate');
       state.step += 1;
     } },
     { hold: 900, run: () => { clearPose(); setLabel('RELEASED'); } },
@@ -721,7 +751,7 @@ function buildGestura(root) {
       clearPose();
       setLabel('OPEN HAND · READY');
       setVolume(42);
-      if (panel) panel.textContent = 'Media';
+      setPanel('Media');
     } }
   ];
 
@@ -741,7 +771,7 @@ function buildGestura(root) {
     setLabel('PINCH · VOLUME');
     setVolume(76);
     if (track) track.textContent = GESTURA_TRACKS[1];
-    if (panel) panel.textContent = 'Media';
+    setPanel('Media');
   };
 
   return { seq, staticState };
