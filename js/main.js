@@ -8,7 +8,7 @@ import { FALLBACK, fetchPublished } from './data.js';
 import { mapContent } from './remote-content.js';
 import { hasMini, miniAppMarkup, bindMiniApps } from './mini.js';
 import { SOCIAL_ICONS } from './icons.js';
-import { initCursor } from './cursor.js?v=47';
+import { initCursor } from './cursor.js?v=48';
 import { initEffects } from './effects.js?v=46';
 
 const $ = (selector, root = document) => root.querySelector(selector);

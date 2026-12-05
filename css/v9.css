@@ -1194,6 +1194,9 @@ html.car-mode :is(input, textarea, select, [contenteditable="true"]) { cursor: t
   top: 0;
   left: 0;
   z-index: 11010;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
   pointer-events: none;
   color: #fff;
   mix-blend-mode: difference;
@@ -1206,12 +1209,15 @@ html.car-mode :is(input, textarea, select, [contenteditable="true"]) { cursor: t
 
 .xcur__x {
   position: absolute;
-  top: -14px;
-  left: -14px;
+  top: 0;
+  left: 0;
+  display: block;
   width: 28px;
   height: 28px;
+  max-width: none;
   overflow: visible;
   transition: scale 0.18s var(--fx-ease), opacity 0.15s linear;
+  transform-origin: 50% 50%;
 }
 
 .xcur.is-hot .xcur__x { scale: 1.3; }
@@ -1220,7 +1226,7 @@ html.car-mode :is(input, textarea, select, [contenteditable="true"]) { cursor: t
 
 .xcur__read {
   position: absolute;
-  top: 12px;
+  top: 26px;
   left: 14px;
   white-space: nowrap;
   font-size: 0.56rem;
