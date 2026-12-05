@@ -1,12 +1,34 @@
 /* =============================================================
-   CAR CURSORS
-   Vanilla port of CarCursor.jsx: six car pointers that turn to
-   face the direction of travel, plus the site's own ring cursor as
-   the default. Choice persists in localStorage.
+   POINTER
+   Default: a difference-blend crosshair whose centre is the exact
+   hotspot, with a mono coordinate readout and corner brackets that
+   lock onto whatever control is under it.
+   Optional: six car pointers that turn to face the direction of
+   travel. Choice persists in localStorage.
    ============================================================= */
 
-const STORAGE_KEY = 'jp-cursor';
-const HOVER_SEL = 'a,button,input,select,textarea,label,summary,[role="button"],[data-cursor-hover],[data-cursor]';
+/* new key: earlier builds shipped the old ring as the remembered default */
+const STORAGE_KEY = 'jp-cursor-v3';
+const CROSSHAIR = 'crosshair';
+const TEXT_SEL = 'input, textarea, select, [contenteditable="true"]';
+const LOCK_SEL = [
+  ['.case', 'Open case'],
+  ['.mini', 'Live demo'],
+  ['.hx', 'Highlights'],
+  ['.filter', 'Filter'],
+  ['[role="tab"]', 'Switch view'],
+  ['.free__market', 'Open ↗'],
+  ['a[target="_blank"]', 'Open ↗'],
+  ['a[href^="mailto:"]', 'Email'],
+  ['a[href$=".pdf"]', 'Download'],
+  ['#copyEmail', 'Copy'],
+  ['.topbar__brand', 'Top'],
+  ['a[href^="#"]', 'Jump'],
+  ['a[href]', 'Open'],
+  ['button', 'Select'],
+  ['summary', 'Expand'],
+  ['label', 'Select']
+];
 
 const ART = {
   thar: `<svg viewBox="0 0 40 64" xmlns="http://www.w3.org/2000/svg">
@@ -88,7 +110,11 @@ const CARS = [
 const byId = (id) => CARS.find((car) => car.id === id) || null;
 const shortest = (a, b) => ((b - a + 540) % 360) - 180;
 
-const ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+const X_GLYPH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+  <path d="M9 12H3M21 12h-6M12 9V3M12 21v-6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+</svg>`;
+
+const CAR_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M3 14l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 9l2 5v4h-3"/>
   <path d="M6 18H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>
 </svg>`;
@@ -98,30 +124,155 @@ export function initCursor() {
   if (!fine) return;
 
   const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const forced = window.matchMedia && window.matchMedia('(forced-colors: active)').matches;
+  if (forced) return;
+
+  /* ---------------- crosshair + lock frame ---------------- */
+  const cur = document.createElement('div');
+  cur.className = 'xcur';
+  cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML =
+    '<svg class="xcur__x" viewBox="-14 -14 28 28" focusable="false" aria-hidden="true">' +
+      '<path d="M-11 0H-4M4 0H11M0-11V-4M0 4V11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<circle r="1.3" fill="currentColor"/>' +
+    '</svg>' +
+    '<span class="xcur__read mono"></span>';
+  const box = document.createElement('div');
+  box.className = 'xlock';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<i></i><i></i><i></i><i></i><b class="mono"></b>';
+  document.body.append(box, cur);
+
+  const read = cur.querySelector('.xcur__read');
+  const tag = box.querySelector('b');
+  const pad = 6;
+  let lock = null;
+  let lx = 0;
+  let ly = 0;
+  let shown = false;
+
+  function lockFor(el) {
+    if (!(el instanceof Element)) return null;
+    if (el.closest(TEXT_SEL)) return null;
+    const active = el.closest('a, button, [role="tab"], summary, label, [data-cursor]');
+    const base = active || el;
+    const tagged = base.closest('[data-cursor]');
+    if (tagged) return { target: tagged, label: tagged.dataset.cursor || 'Open' };
+    for (let i = 0; i < LOCK_SEL.length; i += 1) {
+      const found = base.closest(LOCK_SEL[i][0]);
+      if (!found) continue;
+      const rect = found.getBoundingClientRect();
+      if (rect.width > innerWidth * 0.92 && rect.height > innerHeight * 0.92) continue;
+      return { target: found, label: LOCK_SEL[i][1] };
+    }
+    return null;
+  }
+
+  function placeBox() {
+    if (!lock) return;
+    const r = lock.target.getBoundingClientRect();
+    box.style.left = Math.round(r.left - pad) + 'px';
+    box.style.top = Math.round(r.top - pad) + 'px';
+    box.style.width = Math.round(r.width + pad * 2) + 'px';
+    box.style.height = Math.round(r.height + pad * 2) + 'px';
+  }
+
+  function show() {
+    if (shown) return;
+    shown = true;
+    cur.classList.add('is-on');
+  }
+
+  function hide() {
+    shown = false;
+    lock = null;
+    cur.classList.remove('is-on', 'is-hot', 'is-lock', 'is-press');
+    box.classList.remove('is-on');
+  }
+
+  function update(target, cx, cy) {
+    if (style !== CROSSHAIR) return;
+    if (target instanceof Element && target.closest(TEXT_SEL)) { hide(); return; }
+    show();
+    cur.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)';
+    const found = lockFor(target);
+    const hot = target instanceof Element && Boolean(target.closest('a[href], button, [role="tab"], summary, label'));
+    cur.classList.toggle('is-hot', hot && !found);
+    if (found) {
+      lock = found;
+      tag.dataset.label = found.label;
+      box.classList.add('is-on');
+      cur.classList.add('is-lock');
+      placeBox();
+    } else {
+      lock = null;
+      box.classList.remove('is-on');
+      cur.classList.remove('is-lock');
+      read.dataset.v = 'x ' + String(Math.round(cx + scrollX)).padStart(4, '0') +
+        '   y ' + String(Math.round(cy + scrollY)).padStart(4, '0');
+    }
+  }
+
+  let reseat = 0;
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    lx = event.clientX;
+    ly = event.clientY;
+    update(event.target, lx, ly);
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', (event) => {
+    if (style === CROSSHAIR && event.pointerType !== 'touch') cur.classList.add('is-press');
+  }, { passive: true });
+  window.addEventListener('pointerup', () => cur.classList.remove('is-press'), { passive: true });
+
+  /* wheel / keyboard scrolling slides the page under a still mouse:
+     re-read what is beneath it so brackets stay glued to their target */
+  window.addEventListener('scroll', () => {
+    if (style !== CROSSHAIR || !shown) return;
+    placeBox();
+    if (reseat) return;
+    reseat = window.requestAnimationFrame(() => {
+      reseat = 0;
+      if (style !== CROSSHAIR || !shown) return;
+      update(document.elementFromPoint(lx, ly), lx, ly);
+    });
+  }, { passive: true });
+  window.addEventListener('resize', () => { if (lock) placeBox(); }, { passive: true });
+
+  const MODS = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
+  window.addEventListener('keydown', (event) => {
+    if (MODS.indexOf(event.key) === -1) hide();
+  });
+  window.addEventListener('blur', hide);
+  root.addEventListener('mouseleave', hide);
+  document.addEventListener('pointerleave', hide);
+
+  /* ---------------- optional car pointers ---------------- */
   const layer = document.createElement('div');
   layer.className = 'car-cursor';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = '<div class="car-cursor__inner"></div>';
   document.body.appendChild(layer);
   const inner = layer.firstElementChild;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let style = 'default';
+  let style = CROSSHAIR;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'default' || byId(saved)) style = saved;
+    if (saved === CROSSHAIR || byId(saved)) style = saved;
   } catch (err) { /* private mode */ }
 
   /* ---------------- picker ---------------- */
   const picker = document.createElement('div');
   picker.className = 'car-picker';
   picker.innerHTML = `
-    <button class="car-picker__toggle" type="button" aria-label="Choose a pointer" aria-expanded="false">${ICON}</button>
+    <button class="car-picker__toggle" type="button" aria-label="Choose a pointer" aria-expanded="false">${CAR_ICON}</button>
     <div class="car-picker__panel" role="dialog" aria-label="Pointer style">
       <p class="car-picker__title mono">Pointer</p>
       <div class="car-picker__grid">
-        <button type="button" class="car-picker__opt" data-pointer="default">
-          <span class="car-picker__prev car-picker__prev--ring"></span><span>Ring</span>
+        <button type="button" class="car-picker__opt" data-pointer="${CROSSHAIR}">
+          <span class="car-picker__prev car-picker__prev--x">${X_GLYPH}</span><span>Crosshair</span>
         </button>
         ${CARS.map((car) => `
           <button type="button" class="car-picker__opt" data-pointer="${car.id}">
@@ -135,7 +286,9 @@ export function initCursor() {
   const toggle = picker.querySelector('.car-picker__toggle');
 
   function paintPicker() {
-    pixelToggle();
+    const car = byId(style);
+    toggle.innerHTML = car ? ART[car.id] : X_GLYPH;
+    toggle.classList.toggle('car-picker__toggle--car', Boolean(car));
     picker.querySelectorAll('[data-pointer]').forEach((button) => {
       const on = button.dataset.pointer === style;
       button.classList.toggle('is-active', on);
@@ -143,24 +296,26 @@ export function initCursor() {
     });
   }
 
-  function pixelToggle() {
-    const car = byId(style);
-    toggle.innerHTML = car ? ART[car.id] : ICON;
-    toggle.classList.toggle('car-picker__toggle--car', Boolean(car));
-  }
-
   function setStyle(next) {
     style = next;
     try { localStorage.setItem(STORAGE_KEY, next); } catch (err) { /* ignore */ }
     const car = byId(next);
     root.classList.toggle('car-mode', Boolean(car));
-    layer.style.width = car ? car.w + 'px' : '0px';
-    layer.style.height = car ? car.h + 'px' : '0px';
-    layer.style.marginLeft = car ? (-car.w / 2) + 'px' : '0px';
-    layer.style.marginTop = car ? (car.glow ? -car.h * 0.84 : -car.h / 2) + 'px' : '0px';
-    inner.style.transformOrigin = car && car.glow ? '50% 84%' : '50% 50%';
-    layer.classList.toggle('car-cursor--glow', Boolean(car && car.glow));
-    inner.innerHTML = car ? ART[car.id] : '';
+    root.classList.toggle('x-mode', !car);
+
+    if (car) {
+      hide();
+      layer.style.width = car.w + 'px';
+      layer.style.height = car.h + 'px';
+      layer.style.marginLeft = (-car.w / 2) + 'px';
+      layer.style.marginTop = (car.glow ? -car.h * 0.84 : -car.h / 2) + 'px';
+      inner.style.transformOrigin = car.glow ? '50% 84%' : '50% 50%';
+      layer.classList.toggle('car-cursor--glow', Boolean(car.glow));
+      inner.innerHTML = ART[car.id];
+    } else {
+      layer.classList.remove('is-on', 'is-out');
+      inner.innerHTML = '';
+    }
     paintPicker();
   }
 
@@ -187,7 +342,7 @@ export function initCursor() {
     }
   });
 
-  /* ---------------- motion ---------------- */
+  /* ---------------- car motion ---------------- */
   const m = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2, px: 0, py: 0, rot: 0, targetRot: 0, spin: 0, scale: 1, hover: false, down: false, seen: false };
 
   window.addEventListener('pointermove', (event) => {
@@ -199,7 +354,7 @@ export function initCursor() {
       m.y = m.ty;
       layer.classList.add('is-on');
     }
-    m.hover = Boolean(event.target && event.target.closest && event.target.closest(HOVER_SEL));
+    m.hover = Boolean(event.target && event.target.closest && event.target.closest('a,button,input,select,textarea,label,summary,[role="button"],[data-cursor]'));
   }, { passive: true });
 
   window.addEventListener('pointerdown', () => { m.down = true; });
@@ -208,12 +363,15 @@ export function initCursor() {
   document.addEventListener('pointerenter', () => layer.classList.remove('is-out'));
 
   setStyle(style);
-  if (style !== 'default') layer.classList.add('is-on');
 
   function frame() {
     window.requestAnimationFrame(frame);
     const car = byId(style);
     if (!car) return;
+
+    /* nothing to do while parked: skip the read + paint entirely */
+    const resting = Math.abs(m.tx - m.x) < 0.04 && Math.abs(m.ty - m.y) < 0.04 && !m.down && Math.abs(m.scale - (m.hover ? 1.28 : 1)) < 0.002;
+    if (resting && car.mode !== 'spin') return;
 
     const ease = reduced ? 1 : 0.32;
     m.x += (m.tx - m.x) * ease;

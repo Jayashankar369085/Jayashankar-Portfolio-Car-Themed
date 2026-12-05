@@ -281,6 +281,85 @@ PROJECTS.push(
   }
 );
 
+/* Extra case-study detail kept out of the card so the grid stays quiet.
+   Merged onto the project objects before the featured sort. */
+const PROJECT_DETAIL = {
+  mediassist: {
+    role: 'Team lead · mobile, Firebase, FastAPI integration',
+    year: '2026',
+    metrics: [
+      { value: '4', label: 'Person team led' },
+      { value: '6', label: 'Modules shipped' },
+      { value: '3', label: 'ML outputs per prediction' }
+    ],
+    impact: 'Medication tracking, symptom analysis, prescriptions and appointments stopped living in four different places. The symptom model returns a predicted condition with confidence plus precautions, medication and diet guidance, so the app answers a question a search engine answers badly. Firebase keeps the record in sync across reinstalls, and the FastAPI service is kept separate so the model can be retrained without shipping a new build.'
+  },
+  intervue: {
+    role: 'Solo build · product, voice pipeline, deployment',
+    year: '2026',
+    metrics: [
+      { value: '3', label: 'Questions per round' },
+      { value: '100', label: 'Point scoring scale' },
+      { value: '1', label: 'Month hackathon' }
+    ],
+    impact: 'Replaced the practice partner with a voice agent that listens, follows up and scores. Every answer is transcribed, graded against structure and specificity, and turned into a short readout — the same loop a real interview gives you, available at 2 a.m. Deployed on AWS Amplify so the demo runs from a link rather than a laptop.'
+  },
+  verifyi: {
+    role: 'Solo build · AI verification flow',
+    year: '2026',
+    metrics: [
+      { value: '2', label: 'Verdicts: genuine or suspect' },
+      { value: '24h', label: 'Hackathon build window' },
+      { value: '1', label: 'Paste to answer' }
+    ],
+    impact: 'Students are the most common target for fake internship offers, and the tell is usually in the wording — an upfront fee, a personal inbox, an interview that never happens. VeriFYI reads the offer and returns a verdict with the reasons, so the decision is made before any personal data or money changes hands.'
+  },
+  imperial: {
+    role: 'Full-stack · React, Node, MongoDB Atlas',
+    year: '2026',
+    metrics: [
+      { value: '2', label: 'Sides: customer and admin' },
+      { value: '7', label: 'Booking states handled' },
+      { value: '1', label: 'Atlas cluster' }
+    ],
+    impact: 'Turned a phone-and-paperwork rental desk into a browsable catalogue with a real booking lifecycle: request, approve, reject, notify. Nodemailer closes the loop by email so the customer is never guessing whether the car is theirs, and the admin dashboard keeps the fleet and the requests in one place.'
+  },
+  metro: {
+    role: 'Solo build · algorithms and desktop UI',
+    year: '2025',
+    metrics: [
+      { value: 'DFS', label: 'Route discovery' },
+      { value: '2', label: 'Outputs: route and fare' },
+      { value: '0', label: 'External dependencies' }
+    ],
+    impact: 'A metro network is a graph, so the project treats it like one: stations are nodes, lines are edges, and Depth First Search with backtracking finds a connected route. The interface reports the station count, the interchanges and a calculated fare, which is the part a map screenshot cannot give you.'
+  },
+  cruzelab: {
+    role: 'Solo build · front end, PHP, MySQL',
+    year: '2025',
+    metrics: [
+      { value: '3', label: 'Customisation steps' },
+      { value: '7', label: 'Tables in the schema' },
+      { value: '1', label: 'Responsive layout' }
+    ],
+    impact: 'Most car catalogues are static galleries. CruzeLab makes the configuration the interaction — pick a model, change the parts, see the result — and stores the configuration in MySQL through a PHP layer, so the choice survives the page reload.'
+  },
+  gesture: {
+    role: 'Solo build · computer vision and interface',
+    year: '2026',
+    metrics: [
+      { value: '21', label: 'Hand landmarks tracked' },
+      { value: '3', label: 'Gesture families' },
+      { value: '0', label: 'Touches required' }
+    ],
+    impact: 'Every dashboard control you touch takes your eyes off the road for a moment. Gestura maps a small vocabulary of hand poses — pinch for volume, swipe for the next track, a lateral move to change panels — onto the infotainment surface, using MediaPipe landmarks in real time. The demo on this page runs the same state machine with simulated tracking, so you can try the gestures without granting a camera.'
+  }
+};
+
+PROJECTS.forEach((project) => {
+  if (PROJECT_DETAIL[project.slug]) Object.assign(project, PROJECT_DETAIL[project.slug]);
+});
+
 /* The first three cards are the interactive showcase: InterVue AI,
    MediAssist and Gestura, in that fixed order. Everything else keeps
    its original order in the compact grid. */
@@ -339,6 +418,8 @@ export const CERTIFICATIONS = [
     issuer: 'SAP',
     date: '2026',
     description: 'Enterprise software fundamentals and core business processes.',
+    detail: 'The SAP certification path covers enterprise resource planning end to end: how a sales order becomes a delivery and an invoice, how finance postings and inventory movements are recorded, and why master data has to be clean before any of it works. The assessment is scenario-based rather than multiple choice, so it tests whether you can trace a business process through the modules instead of reciting definitions. It is the reason I can read an ERP screen and say which module owns which record.',
+    skills: ['ERP', 'Business Process', 'Master Data', 'Finance & Sales Flow'],
     certificate: 'assets/certificates/sap-certification.pdf',
     url: null
   },
@@ -348,6 +429,8 @@ export const CERTIFICATIONS = [
     issuer: 'Amazon Web Services',
     date: '2026',
     description: 'Cloud foundations and core AWS services for deploying and running applications.',
+    detail: 'Cloud foundations on AWS: compute, storage, networking, identity and the shared-responsibility model, then the practical half — putting a small application behind a managed load balancer, storing uploads in object storage, keeping secrets out of the repository and watching the bill. The certification covers the service catalogue and the decision-making behind it, which is what I keep using when a project outgrows a single server.',
+    skills: ['EC2', 'S3', 'IAM', 'Lambda', 'Cloud Architecture'],
     certificate: 'assets/certificates/aws-certification.pdf',
     url: null
   },
@@ -357,6 +440,8 @@ export const CERTIFICATIONS = [
     issuer: 'Google Cloud',
     date: '2025',
     description: 'Cloud computing basics, big data and machine-learning concepts on Google Cloud.',
+    detail: 'A four-course foundation path: cloud models and economics, virtual machines and containers, storage classes and data pipelines, then the machine-learning services built on top of that infrastructure. The labs are where it stuck — provisioning a VM, breaking it, rebuilding it from a startup script, and moving a dataset into a managed warehouse. It gave me the vocabulary I later used in the AI projects on this site.',
+    skills: ['Compute Engine', 'Cloud Storage', 'BigQuery', 'Containers', 'ML APIs'],
     certificate: 'assets/certificates/gccf-certification.pdf',
     url: null
   }
@@ -371,6 +456,9 @@ export const HIGHLIGHTS = [
     issuer: 'Kaggle',
     date: '2026',
     description: 'Built an autonomous agent that manages a virtual farm — deciding what to plant, harvest and sell every turn against thousands of rival agents.',
+    role: 'Solo build · strategy and agent loop',
+    stack: ['Python', 'Simulation', 'Strategy'],
+    outcome: 'The agent runs a full season without intervention, choosing crops by expected yield against market price instead of a fixed script.',
     metric: 'Multi-agent simulation',
     certificate: null,
     url: 'https://www.kaggle.com/jayashankar369085'
@@ -381,6 +469,9 @@ export const HIGHLIGHTS = [
     issuer: 'lablab.ai',
     date: '2026',
     description: 'Built InterVue AI, a voice AI interviewer that runs mock interviews and scores every answer.',
+    role: 'Solo build · product, voice flow, deployment',
+    stack: ['Next.js', 'AssemblyAI', 'Voice AI', 'AWS Amplify'],
+    outcome: 'Shipped a working voice interviewer inside the hackathon window and deployed it publicly on AWS Amplify.',
     metric: 'Voice agent build',
     certificate: 'assets/certificates/assemblyai-voice-agent-hackathon.pdf',
     url: 'https://main.dhoxch7krfvdk.amplifyapp.com/'
@@ -391,6 +482,9 @@ export const HIGHLIGHTS = [
     issuer: 'Polaris School of Institution',
     date: '2026',
     description: 'Built VeriFYI, an AI tool that checks internship and job offers and flags the ones that look like scams.',
+    role: 'Solo build · verification flow and interface',
+    stack: ['AI', 'Web', 'Trust & Safety', 'AWS Amplify'],
+    outcome: 'A student can paste an offer and get a genuine-or-suspicious read with the reasoning, instead of guessing from the email.',
     metric: 'Trust & safety build',
     certificate: 'assets/certificates/wemakedevs-aws-hackathon.pdf',
     url: 'https://main.d1o8jaoxaet2sg.amplifyapp.com/'

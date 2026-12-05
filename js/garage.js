@@ -636,7 +636,9 @@ export function createGarage(options = {}) {
     const height = stage.clientHeight || window.innerHeight;
     /* mobile quality tier: fewer device pixels, same composition */
     const coarse = coarsePointer || width < 760;
-    const pixelCap = coarse ? 1.1 : 1.75;
+    /* 1.5 device pixels is visually identical here and ~25% cheaper
+       to shade than 1.75 on a retina panel */
+    const pixelCap = coarse ? 1 : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap));
     renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(height, 1);

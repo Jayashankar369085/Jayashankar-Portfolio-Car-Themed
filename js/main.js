@@ -8,7 +8,8 @@ import { FALLBACK, fetchPublished } from './data.js';
 import { mapContent } from './remote-content.js';
 import { hasMini, miniAppMarkup, bindMiniApps } from './mini.js';
 import { SOCIAL_ICONS } from './icons.js';
-import { initCursor } from './cursor.js';
+import { initCursor } from './cursor.js?v=47';
+import { initEffects } from './effects.js?v=46';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -32,6 +33,7 @@ const SECTIONS = [
   { id: 'credentials', label: 'Certifications' },
   { id: 'results', label: 'Achievements' },
   { id: 'highlights', label: 'Highlights' },
+  { id: 'freelance', label: 'Freelance' },
   { id: 'garage', label: 'Garage' },
   { id: 'contact', label: 'Contact' }
 ];
@@ -409,7 +411,7 @@ function renderTimeline(el, items, emptyLabel) {
   }
 
   el.innerHTML = items.map((item, index) => `
-    <article class="tl${item.featured ? ' tl--featured' : ''}" data-reveal style="--i:${index}">
+    <article class="tl${item.featured ? ' tl--featured' : ''}" data-reveal data-tilt3d style="--i:${index}"${item.featured ? ' data-cursor="CELEBRATE"' : ''}>
       <p class="tl__year mono">${esc(item.year || '—')}</p>
       <span class="tl__node" aria-hidden="true"><i></i></span>
       <div class="tl__card"${item.link ? ' data-cursor="OPEN"' : ''}>
@@ -421,6 +423,7 @@ function renderTimeline(el, items, emptyLabel) {
         <h3 class="tl__title">${esc(item.title)}</h3>
         ${item.sub ? `<p class="tl__sub">${esc(item.sub)}</p>` : ''}
         ${item.desc ? `<p class="tl__desc">${esc(item.desc)}</p>` : ''}
+        ${item.chips && item.chips.length ? `<div class="tl__chips">${item.chips.map((chip) => `<span>${esc(chip)}</span>`).join('')}</div>` : ''}
         ${item.more ? `<details class="tl__more"><summary>Details</summary><p>${esc(item.more)}</p></details>` : ''}
         ${item.link ? `<a class="tl__link mono" href="${esc(item.link.href)}"${/^https?:/i.test(item.link.href) ? ' target="_blank" rel="noopener"' : ''} data-cursor="${esc(item.link.label.toUpperCase())}">${esc(item.link.label)} <span aria-hidden="true">↗</span></a>` : ''}
       </div>
@@ -460,7 +463,7 @@ function expProfessional(item) {
   ].filter(Boolean).join('');
 
   return `
-    <article class="exp__card" data-reveal>
+    <article class="exp__card" data-reveal data-tilt3d>
       ${expLogo(item, 'professional')}
       <div class="exp__main">
         <div class="exp__top">
@@ -476,7 +479,7 @@ function expProfessional(item) {
 
 function expVirtual(item) {
   return `
-    <article class="exp__card" data-reveal>
+    <article class="exp__card" data-reveal data-tilt3d>
       ${expLogo(item, 'virtual')}
       <div class="exp__main">
         <div class="exp__top">
@@ -521,7 +524,8 @@ function renderRecord() {
     title: item.title,
     sub: item.issuer,
     desc: item.description,
-    more: item.description + ' Certificate available on request, or open it directly with the link below.',
+    chips: item.skills || [],
+    more: item.detail || item.description,
     link: documentLink(item)
   })), 'No certifications published yet.');
 
@@ -553,12 +557,15 @@ function renderHighlights(items) {
     ].filter(Boolean).join('');
 
     return `
-      <article class="hx" data-reveal style="--i:${index}">
+      <article class="hx" data-reveal data-tilt3d style="--i:${index}">
         <span class="hx__glow" aria-hidden="true"></span>
         <p class="hx__kind mono">${esc(item.kind)}</p>
         <h3 class="hx__title">${esc(item.title)}</h3>
         <p class="hx__org">${esc(item.issuer)}<span class="mono">${esc(item.date)}</span></p>
+        ${item.role ? `<p class="hx__role">${esc(item.role)}</p>` : ''}
         <p class="hx__desc">${esc(item.description)}</p>
+        ${item.stack && item.stack.length ? `<div class="hx__stack">${item.stack.map((tech) => `<span>${esc(tech)}</span>`).join('')}</div>` : ''}
+        ${item.outcome ? `<p class="hx__outcome">${esc(item.outcome)}</p>` : ''}
         ${item.metric ? `<p class="hx__metric mono">${esc(item.metric)}</p>` : ''}
         ${links ? `<div class="hx__links">${links}</div>` : ''}
       </article>`;
@@ -1131,18 +1138,8 @@ if (garageSectionEl) {
 /* -------------------------------------------------------------
    CUSTOM CURSOR + MAGNETIC BUTTONS + TILT
    ------------------------------------------------------------- */
-const cursorEl = $('#cursor');
-const cursorRing = $('.cursor__ring', cursorEl || document);
-const cursorLabel = $('#cursorLabel');
+/* the pointer itself is owned by js/cursor.js */
 const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, px: 0, py: 0 };
-const cursorPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-let lastCursorX = pointer.x;
-let lastCursorY = pointer.y;
-let cursorRotation = 0;
-let cursorVisible = finePointer && !reduced;
-let glowEl = null;
-
-if (cursorVisible) document.documentElement.classList.add('has-cursor');
 
 /* a soft headlight pool that trails the pointer */
 function initPointerGlow() {
@@ -1153,39 +1150,40 @@ function initPointerGlow() {
 
 initPointerGlow();
 
-window.addEventListener('pointermove', (event) => {
-  pointer.x = event.clientX;
-  pointer.y = event.clientY;
+/* magnetic buttons: geometry is cached and the write is rAF-batched,
+   so pointer movement never forces a layout read per element */
+const magneticEls = $$('[data-magnetic]').map((element) => ({ element, rect: null }));
+let magneticQueued = false;
 
-  $$('[data-magnetic]').forEach((element) => {
-    const rect = element.getBoundingClientRect();
+function refreshMagnetic() {
+  magneticEls.forEach((entry) => { entry.rect = entry.element.getBoundingClientRect(); });
+}
+
+function paintMagnetic() {
+  magneticQueued = false;
+  magneticEls.forEach((entry) => {
+    const rect = entry.rect;
+    if (!rect) return;
     const dx = pointer.x - (rect.left + rect.width / 2);
     const dy = pointer.y - (rect.top + rect.height / 2);
     const inside = Math.hypot(dx, dy) < 130;
-    element.style.transform = inside
+    entry.element.style.transform = inside
       ? 'translate3d(' + (dx * 0.16).toFixed(1) + 'px,' + (dy * 0.16).toFixed(1) + 'px,0)'
       : '';
   });
+}
+
+refreshMagnetic();
+window.addEventListener('resize', () => { refreshMagnetic(); }, { passive: true });
+window.addEventListener('scroll', () => { refreshMagnetic(); }, { passive: true });
+
+window.addEventListener('pointermove', (event) => {
+  pointer.x = event.clientX;
+  pointer.y = event.clientY;
+  if (!magneticEls.length || magneticQueued) return;
+  magneticQueued = true;
+  window.requestAnimationFrame(paintMagnetic);
 }, { passive: true });
-
-window.addEventListener('pointerover', (event) => {
-  if (!cursorVisible) return;
-  const labelled = event.target.closest('[data-cursor]');
-  const interactive = event.target.closest('a, button, [role="tab"], input, label');
-  if (labelled) {
-    cursorLabel.textContent = labelled.dataset.cursor || '';
-    cursorEl.classList.add('is-active');
-  } else if (interactive) {
-    cursorLabel.textContent = '';
-    cursorEl.classList.add('is-active');
-  } else {
-    cursorLabel.textContent = '';
-    cursorEl.classList.remove('is-active');
-  }
-});
-
-window.addEventListener('pointerdown', () => cursorEl && cursorEl.classList.add('is-down'));
-window.addEventListener('pointerup', () => cursorEl && cursorEl.classList.remove('is-down'));
 
 function initTilt() {
   if (!finePointer || reduced) return;
@@ -1264,9 +1262,11 @@ function openProject(index) {
     </header>
     <div class="drawer__meta">${project.tech.map((tech) => `<span>${esc(tech)}</span>`).join('')}</div>
     ${project.overview.length ? `<section class="drawer__section"><h4>Overview</h4>${project.overview.map((para) => `<p>${esc(para)}</p>`).join('')}</section>` : ''}
+    ${project.metrics && project.metrics.length ? `<div class="drawer__metrics">${project.metrics.map((metric) => `<div><b>${esc(metric.value)}</b><span class="mono">${esc(metric.label)}</span></div>`).join('')}</div>` : ''}
     ${project.problem ? `<section class="drawer__section"><h4>The problem</h4><p>${esc(project.problem)}</p></section>` : ''}
     ${project.features.length ? `<section class="drawer__section"><h4>What it does</h4>${drawerList(project.features)}</section>` : ''}
     ${project.contribution.length ? `<section class="drawer__section"><h4>${esc(project.contributionLabel)}</h4>${drawerList(project.contribution)}</section>` : ''}
+    ${project.impact ? `<section class="drawer__section"><h4>What it changed</h4><p>${esc(project.impact)}</p></section>` : ''}
     ${project.shots.length ? `<section class="drawer__section"><h4>Interface</h4><div class="drawer__shots">${project.shots.map((shot) => `<img src="${esc(shot)}" alt="${esc(project.name)} interface" loading="lazy">`).join('')}</div></section>` : ''}
     <div class="drawer__links">
       ${project.live ? `<a class="btn btn--solid" href="${esc(project.live)}" target="_blank" rel="noopener" data-cursor="LIVE"><span>Live demo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>` : ''}
@@ -1670,19 +1670,6 @@ function loop(now) {
     roadEl.style.setProperty('--road', roadCurrent.toFixed(4));
   }
 
-  if (cursorVisible && cursorEl) {
-    cursorPos.x += (pointer.x - cursorPos.x) * 0.22;
-    cursorPos.y += (pointer.y - cursorPos.y) * 0.22;
-    const dx = pointer.x - lastCursorX;
-    const dy = pointer.y - lastCursorY;
-    lastCursorX = pointer.x;
-    lastCursorY = pointer.y;
-    cursorRotation += clamp((dx + dy * 0.4) * 0.6, -9, 9) * dt * 8;
-    cursorEl.style.transform = 'translate3d(' + cursorPos.x.toFixed(1) + 'px,' + cursorPos.y.toFixed(1) + 'px,0)';
-    if (cursorRing) cursorRing.style.setProperty('--rot', cursorRotation.toFixed(1) + 'deg');
-    if (glowEl) glowEl.style.transform = 'translate3d(' + cursorPos.x.toFixed(1) + 'px,' + cursorPos.y.toFixed(1) + 'px,0)';
-  }
-
   window.requestAnimationFrame(loop);
 }
 
@@ -1697,6 +1684,7 @@ renderRecord();
   renderSocial();
   armConfetti();
   initCursor();
+  initEffects();
   initSkills();
 prepareHeadings();
 fitHeroName();
